@@ -2,6 +2,7 @@
   const onceName = 'tooltips';
   const triggerSelector = '[data-tooltip]';
   const tooltipsSelector = '[data-tooltip-id]';
+  const tooltipHoverTimeout = 250;
 
   /**
    * Enable tooltips elements.
@@ -63,6 +64,15 @@
         // Hide tooltip by default.
         tooltip.classList.add('visually-hidden');
 
+        // Determine if mouse is over tooltip to keep it displayed.
+        tooltip.addEventListener('mouseenter', function () {
+          this.dataset.reading = true;
+        });
+        tooltip.addEventListener('mouseleave', function () {
+          delete this.dataset.reading;
+          this.classList.add('visually-hidden');
+        });
+
         // Show tooltip on focus.
         element.addEventListener('mouseenter', function () {
           tooltip.classList.remove('visually-hidden');
@@ -75,11 +85,22 @@
 
         // Hide tooltip on focus out.
         element.addEventListener('mouseleave', function () {
-          tooltip.classList.add('visually-hidden');
+          setTimeout(function () {
+            // Keep tooltip alive if mouse on top.
+            if (!Boolean(tooltip.dataset.reading)) {
+              tooltip.classList.add('visually-hidden');
+            }
+          }, tooltipHoverTimeout);
         });
         element.addEventListener('blur', function () {
-          tooltip.classList.add('visually-hidden');
+          setTimeout(function () {
+            // Keep tooltip alive if mouse on top.
+            if (!Boolean(tooltip.dataset.reading)) {
+              tooltip.classList.add('visually-hidden');
+            }
+          }, tooltipHoverTimeout);
         });
+
         // Disable click on link.
         if (element.tagName == 'A') {
           element.addEventListener('click', function (e) { e.preventDefault(); });
