@@ -14,13 +14,24 @@
       // Instanciate tooltips.
       once(onceName, triggerSelector, context).forEach(function (element) {
         const tooltipSelector = '[data-tooltip-id="' + element.dataset.tooltip + '"]';
-        const tooltip = document.querySelector(tooltipSelector);
+        let tooltip = document.querySelector(tooltipSelector);
+
         if (!tooltip) {
-          // @todo Try to get Ajax content.
-          // @todo Inject tooltip HTML in [data-tooltips];
+          // Use [data-toolip-content] or Title attribute if tooltip not found.
+          let content = element.dataset.dataTooltipContent || element.title;
+          if (content && content.length) {
+            let tmp = document.createElement('div');
+            tmp.dataset.tooltipId = '';
+            tmp.classList.add('tooltip', 'visually-hidden');
+            tmp.innerHTML = element.title;
+            tmp.innerHTML += '<div data-popper-arrow></div>';
+            element.appendChild(tmp);
+            tooltip = element.querySelector('.tooltip');
+            delete tmp;
+          }
         }
 
-        // Stop now if tooltip not found.
+        // Stop now.
         if (!tooltip) {
           return;
         }
@@ -51,7 +62,6 @@
 
         // Hide tooltip by default.
         tooltip.classList.add('visually-hidden');
-        popperInstance.update();
 
         // Show tooltip on focus.
         element.addEventListener('mouseenter', function () {
