@@ -1,0 +1,12 @@
+tooltips:
+  version: VERSION
+  js:
+    js/tooltips.js: {}
+  css:
+    component:
+      css/tooltips.css: {}
+  dependencies:
+    - core/drupal
+    - core/drupalSettings
+    - core/once
+    - core/popperjs

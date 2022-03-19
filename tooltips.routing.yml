@@ -1,0 +1,11 @@
+tooltips.block:
+  path: "/tooltips/{block}"
+  defaults:
+    _title_callback: '\Drupal\tooltips\Controller\TooltipsController::blockTitle'
+    _controller: '\Drupal\tooltips\Controller\TooltipsController::blockDisplay'
+  options:
+    parameters:
+      example:
+        type: entity:block
+  requirements:
+    _custom_access: '\Drupal\tooltips\Controller\TooltipsController::blockAccess'

@@ -1,0 +1,83 @@
+(function (Drupal, Popper) {
+  const onceName = 'tooltips';
+  const triggerSelector = '[data-tooltip]';
+  const tooltipsSelector = '[data-tooltip-id]';
+
+  /**
+   * Enable tooltips elements.
+   */
+  Drupal.behaviors.tooltips = {
+    attach: function (context, settings) {
+      const defaultTooltipPlacement = 'top';
+      // const defaultTooltipPlacement = settings;
+
+      // Instanciate tooltips.
+      once(onceName, triggerSelector, context).forEach(function (element) {
+        const tooltipSelector = '[data-tooltip-id="' + element.dataset.tooltip + '"]';
+        const tooltip = document.querySelector(tooltipSelector);
+        if (!tooltip) {
+          // @todo Try to get Ajax content.
+          // @todo Inject tooltip HTML in [data-tooltips];
+        }
+
+        // Stop now if tooltip not found.
+        if (!tooltip) {
+          return;
+        }
+
+        // Prepare tooltip settings.
+        let elementOptions = JSON.parse(element.dataset.toolipSettings || '{}');
+        if (!elementOptions.placement) {
+          elementOptions.placement = element.dataset.tooltipPlacement || defaultTooltipPlacement;
+        }
+
+        // Set "data-popper-placement" attribute for custom styling.
+        // There may already be a "data-tooltip-placement" but we use "data-popper-placement"
+        // to match Popper's documentation.
+        // @see https://popper.js.org/docs/v2/tutorial/#arrow
+        element.dataset.popperPlacement = elementOptions.placement;
+
+        // Render tooltip.
+        const popperInstance = Popper.createPopper(element, tooltip, elementOptions);
+
+        // Hide tooltip by default.
+        tooltip.classList.add('visually-hidden');
+
+        // Show tooltip on focus.
+        element.addEventListener('mouseenter', function () {
+          tooltip.classList.remove('visually-hidden');
+          popperInstance.update();
+        });
+        element.addEventListener('focus', function () {
+          tooltip.classList.remove('visually-hidden');
+          popperInstance.update();
+        });
+
+        // Hide tooltip on focus out.
+        element.addEventListener('mouseleave', function () {
+          tooltip.classList.add('visually-hidden');
+        });
+        element.addEventListener('blur', function () {
+          tooltip.classList.add('visually-hidden');
+        });
+        // Disable click on link.
+        if (element.tagName == 'A') {
+          element.addEventListener('click', function (e) { e.preventDefault(); });
+        }
+      });
+
+      // Hide tooltips by default.
+      once(onceName, tooltipsSelector, context).forEach(function (element) {
+        if (!element.classList.contains('visually-hidden')) {
+          element.classList.add('visually-hidden');
+        }
+      });
+    },
+    detach(context, settings, trigger) {
+      if (trigger === 'unload') {
+        once.remove(onceName, triggerSelector, context);
+        once.remove(onceName, tooltipsSelector, context);
+      }
+    },
+  }
+})(Drupal, Popper);
