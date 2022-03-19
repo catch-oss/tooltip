@@ -37,11 +37,21 @@
         // @see https://popper.js.org/docs/v2/tutorial/#arrow
         element.dataset.popperPlacement = elementOptions.placement;
 
+        // Default offset, if not set.
+        elementOptions.modifiers = elementOptions.modifiers || [];
+        if (
+          !elementOptions.modifiers.length ||
+          !elementOptions.modifiers.filter(_modifier => _modifier.name == 'offset')
+        ) {
+          elementOptions.modifiers.push({ name: 'offset', options: { offset: [0, 10] } });
+        }
+
         // Render tooltip.
         const popperInstance = Popper.createPopper(element, tooltip, elementOptions);
 
         // Hide tooltip by default.
         tooltip.classList.add('visually-hidden');
+        popperInstance.update();
 
         // Show tooltip on focus.
         element.addEventListener('mouseenter', function () {
@@ -66,7 +76,7 @@
         }
       });
 
-      // Hide tooltips by default.
+      // Hide tooltips by default, if necessary.
       once(onceName, tooltipsSelector, context).forEach(function (element) {
         if (!element.classList.contains('visually-hidden')) {
           element.classList.add('visually-hidden');

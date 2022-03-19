@@ -1,3 +1,6 @@
+[data-tooltip] {
+  cursor: pointer;
+}
 .tooltip {
   --arrow-size: 8px;
   --arrow-offset: calc(-1 * (var(--arrow-size) / 2));

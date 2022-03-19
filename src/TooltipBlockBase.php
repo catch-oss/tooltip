@@ -22,13 +22,14 @@ abstract class TooltipBlockBase extends BlockBase implements TooltipBlockInterfa
     $build['#title'] = $this->label();
     $build['#attributes']['id'] = $unique_id;
     $build['#attributes']['class'][] = 'tooltip';
+    $build['#attributes']['class'][] = 'visually-hidden';
     $build['#attributes']['data-tooltip-id'] = $unique_id;
 
     // Popper arrow.
     // @see https://popper.js.org/docs/v2/tutorial/#arrow
     // @see https://popper.js.org/docs/v2/modifiers/arrow/
     $build['arrow'] = ['#type' => 'container'];
-    $build['arrow']['#attributes']['class'] = ['tooltip__arrow'];
+    $build['arrow']['#attributes']['class'][] = 'tooltip-arrow';
     $build['arrow']['#attributes']['data-popper-arrow'] = '';
 
     // Populate block content.
