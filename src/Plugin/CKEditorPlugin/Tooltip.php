@@ -3,6 +3,7 @@
 namespace Drupal\tooltips\Plugin\CKEditorPlugin;
 
 use Drupal\ckeditor\CKEditorPluginBase;
+use Drupal\ckeditor\CKEditorPluginCssInterface;
 use Drupal\editor\Entity\Editor;
 
 /**
@@ -14,7 +15,7 @@ use Drupal\editor\Entity\Editor;
  *   module = "tooltips"
  * )
  */
-class Tooltip extends CKEditorPluginBase {
+class Tooltip extends CKEditorPluginBase implements CKEditorPluginCssInterface {
 
   /**
    * Get path to plugin folder.
@@ -29,7 +30,6 @@ class Tooltip extends CKEditorPluginBase {
   public function getFile() {
     return $this->getPluginFolderPath() . '/plugin.js';
   }
-
 
   /**
    * {@inheritdoc}
@@ -52,4 +52,12 @@ class Tooltip extends CKEditorPluginBase {
     ];
   }
 
+  /**
+   * {@inheritdoc}
+   */
+  public function getCssFiles(Editor $editor) {
+    return [
+      $this->getModulePath('tooltips') . '/css/plugins/tooltips/ckeditor.tooltip.css',
+    ];
+  }
 }
