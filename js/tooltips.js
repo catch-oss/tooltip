@@ -41,6 +41,11 @@
           return;
         }
 
+        // Place [data-popper-arrow] at element root, if necessary.
+        // @see \Drupal\tooltips\TooltipsBlockBase::preRender();
+        let arrow = tooltip.querySelector('[data-popper-arrow]');
+        tooltip.appendChild(arrow);
+
         // Prepare tooltip settings.
         let elementOptions = JSON.parse(element.dataset.toolipSettings || '{}');
         if (!elementOptions.placement) {
