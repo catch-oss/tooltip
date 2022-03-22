@@ -1,6 +1,8 @@
 [data-tooltip] {
-  cursor: pointer;
+  cursor: help;
+  border-bottom: 1px rgb(114, 114, 114) dotted;
 }
+
 .tooltip {
   --arrow-size: 8px;
   --arrow-offset: calc(-1 * (var(--arrow-size) / 2));
