@@ -3,6 +3,37 @@
  * Tooltip plugin.
  */
 (function (Drupal, CKEDITOR) {
+
+  /**
+   * Get the surrounding element of current selection.
+   *
+   * @param {CKEDITOR.editor} editor
+   *   The CKEditor editor object
+   * @param string tag
+   *   A DOM tag name (ex: span).
+   *
+   * @return {?HTMLElement}
+   *   The selected element, or null.
+   *
+   */
+  function getSelectedElementByTag(editor, tag) {
+    const selection = editor.getSelection();
+    const selectedElement = selection.getSelectedElement();
+    if (selectedElement && selectedElement.is('span')) {
+      return selectedElement;
+    }
+
+    const range = selection.getRanges(true)[0];
+
+    if (range) {
+      range.shrink(CKEDITOR.SHRINK_TEXT);
+      return editor.elementPath(range.getCommonAncestor()).contains(tag, 1);
+    }
+
+    return null;
+  }
+
+
   CKEDITOR.plugins.add('tooltip', {
     icons: 'tooltip',
 
@@ -26,10 +57,7 @@
             editor.fire('saveSnapshot');
 
             // Get tooltip span or create new.
-            const selection = editor.getSelection();
-            const range = selection.getRanges(true)[0];
-            range.shrink(CKEDITOR.SHRINK_ELEMENT);
-            let span = editor.elementPath(range.getCommonAncestor()).contains('span');
+            let span = getSelectedElementByTag(editor, 'span');
             if (!span || !span.$) {
               span = new CKEDITOR.dom.element('span');
               range.insertNode(span);
@@ -47,16 +75,11 @@
 
           // Parse focused element.
           let existingValues = {};
-          const selection = editor.getSelection();
-          const range = selection.getRanges(true)[0];
-          if (range) {
-            range.shrink(CKEDITOR.SHRINK_TEXT);
-            let span = editor.elementPath(range.getCommonAncestor()).contains('span');
-            if (span && span.$) {
-              existingValues['tooltipText'] = span.$.innerHTML;
-              for (let k in span.$.dataset) {
-                existingValues[k] = span.$.dataset[k];
-              }
+          let span = getSelectedElementByTag(editor, 'span');
+          if (span && span.$) {
+            existingValues['tooltipText'] = span.$.innerHTML;
+            for (let k in span.$.dataset) {
+              existingValues[k] = span.$.dataset[k];
             }
           }
 
@@ -84,6 +107,18 @@
 
       // On "Ctrl+T" press.
       editor.setKeystroke(CKEDITOR.CTRL + 116, 'tooltip');
+
+      // Select tooltip on doubleclick.
+      editor.on('doubleclick', function (evt) {
+        var element = getSelectedElementByTag(editor, 'span') || evt.data.element;
+
+        if (!element.isReadOnly()) {
+          if (element.is('span')) {
+            editor.getSelection().selectElement(element);
+            editor.getCommand('tooltip').exec();
+          }
+        }
+      });
     }
   });
 })(Drupal, CKEDITOR);
