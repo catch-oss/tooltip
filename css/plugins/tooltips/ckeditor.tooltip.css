@@ -2,7 +2,10 @@
  * @file
  * Tooltip: add styling for elements that have a tooltip attribute.
  */
- [data-tooltip]::after {
+[data-tooltip] {
+  border-bottom: 1px black dotted;
+}
+[data-tooltip]::after {
   content: '';
   background-image: url(../../../js/plugins/tooltip/icons/tooltip.png);
   background-size: contain;

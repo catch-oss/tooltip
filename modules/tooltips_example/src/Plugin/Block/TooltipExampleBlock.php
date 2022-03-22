@@ -1,6 +1,6 @@
 <?php
 
-namespace Drupal\tooltips\Plugin\Block;
+namespace Drupal\tooltips_example\Plugin\Block;
 
 use Drupal\tooltips\TooltipBlockBase;
 

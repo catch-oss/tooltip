@@ -6,6 +6,7 @@ use Drupal\ckeditor\CKEditorPluginBase;
 use Drupal\ckeditor\CKEditorPluginConfigurableInterface;
 use Drupal\ckeditor\CKEditorPluginCssInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Url;
 use Drupal\editor\Entity\Editor;
 
 /**
@@ -37,14 +38,32 @@ class Tooltip extends CKEditorPluginBase implements CKEditorPluginCssInterface, 
    * {@inheritdoc}
    */
   public function getConfig(Editor $editor) {
-    return [];
+    $settings = $editor->getSettings()['plugins'][$this->getPluginId()] ?? [];
+
+    foreach ($settings as $key => $value) {
+      $config['tooltip'][$key] = $value;
+    }
+
+    // Display button if permission.
+    $dialog_url = Url::fromRoute('tooltips.editor_dialog', [
+      'editor' => $editor->getFilterFormat()->id(),
+    ]);
+    if ($dialog_url->access()) {
+      $config['tooltip']['modal_url'] = $dialog_url
+        ->toString(TRUE)
+        ->getGeneratedUrl();
+    }
+
+    return $config;
   }
 
   /**
    * {@inheritdoc}
    */
   public function getLibraries(Editor $editor) {
-    return [];
+    return [
+      'core/drupal.ajax',
+    ];
   }
 
   /**
@@ -84,22 +103,32 @@ class Tooltip extends CKEditorPluginBase implements CKEditorPluginCssInterface, 
       '#title' => t('Placement'),
       '#description' => t('Default position of tooltips content.'),
       '#default_value' => $settings['placement'] ?? 'top',
-      '#options' => [
-        'top-start' => t('Top left'),
-        'top' => t('Top'),
-        'top-end' => t('Top right'),
-        'right-start' => t('Right top'),
-        'right' => t('Right'),
-        'right-end' => t('Right bottom'),
-        'bottom-start' => t('Bottom left'),
-        'bottom' => t('Bottom'),
-        'bottom-end' => t('Bottom right'),
-        'left-start' => t('Left top'),
-        'left' => t('Left'),
-        'left-end' => t('Left bottom'),
-      ],
+      '#options' => self::getPlacementOptions(),
     ];
 
     return $form;
+  }
+
+  /**
+   * Get list of possible placement values for a Popper instance.
+   *
+   * @return array
+   *   The option list, keyed by placement value.
+   */
+  public static function getPlacementOptions() {
+    return [
+      'top-start' => t('Top left'),
+      'top' => t('Top'),
+      'top-end' => t('Top right'),
+      'right-start' => t('Right top'),
+      'right' => t('Right'),
+      'right-end' => t('Right bottom'),
+      'bottom-start' => t('Bottom left'),
+      'bottom' => t('Bottom'),
+      'bottom-end' => t('Bottom right'),
+      'left-start' => t('Left top'),
+      'left' => t('Left'),
+      'left-end' => t('Left bottom'),
+    ];
   }
 }

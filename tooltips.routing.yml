@@ -1,0 +1,11 @@
+tooltips.editor_dialog:
+  path: '/editor/dialog/tooltip/{editor}'
+  defaults:
+    _form: '\Drupal\tooltips\Form\EditorTooltipDialog'
+    _title: 'Tooltip'
+  options:
+    parameters:
+      editor:
+        type: entity:editor
+  requirements:
+    _entity_access: 'editor.use'

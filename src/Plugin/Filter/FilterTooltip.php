@@ -35,7 +35,10 @@ class FilterTooltip extends FilterBase {
       }
 
       $result->setProcessedText(Html::serialize($dom));
-      $result->addAttachments(['library' => ['tooltips/tooltips']]);
+
+      $result->addAttachments(['library' => [
+        'tooltips/tooltips',
+      ]]);
     }
 
     return $result;

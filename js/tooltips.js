@@ -12,25 +12,29 @@
       const defaultTooltipPlacement = 'top';
       // const defaultTooltipPlacement = settings;
 
+      // Create tooltip on-the-fly from attribute or from Title.
+      // (e.g. `<span data-tooltip-content="blabla">`).
+      document.querySelectorAll('[data-tooltip-content]').forEach(function (element) {
+        let tooltipContent = element.dataset.tooltipContent || element.title;
+        if (tooltipContent && tooltipContent.length) {
+          let el = document.createElement('div');
+          let uniqueId = Date.now() + '-' + Math.random().toString().slice(2, 4);
+          let displayArrow = Boolean(element.dataset.tooltipArrow || true);
+          el.innerHTML = Drupal.theme.tooltip(uniqueId, tooltipContent, displayArrow);
+          document.body.appendChild(el);
+
+          // Set [data-tooltip-id] to instanciate tooltip later.
+          element.dataset.tooltip = uniqueId;
+          delete element.dataset.tooltipContent;
+          delete element.title;
+        }
+      });
+
       // Instanciate tooltips.
       once(onceName, triggerSelector, context).forEach(function (element) {
-        const tooltipSelector = '[data-tooltip-id="' + element.dataset.tooltip + '"]';
-        let tooltip = document.querySelector(tooltipSelector);
-
-        if (!tooltip) {
-          // Use [data-toolip-content] or Title attribute if tooltip not found.
-          let content = element.dataset.dataTooltipContent || element.title;
-          if (content && content.length) {
-            let tmp = document.createElement('div');
-            tmp.dataset.tooltipId = '';
-            tmp.classList.add('tooltip', 'visually-hidden');
-            tmp.innerHTML = element.title;
-            tmp.innerHTML += '<div data-popper-arrow></div>';
-            element.appendChild(tmp);
-            tooltip = element.querySelector('.tooltip');
-            delete tmp;
-          }
-        }
+        // Try to select blocks on page (e.g. `<span data-tooltip-id>`).
+        const tooltipBlockSelector = '[data-tooltip-id="' + element.dataset.tooltip + '"]';
+        let tooltip = document.querySelector(tooltipBlockSelector);
 
         // Stop now.
         if (!tooltip) {

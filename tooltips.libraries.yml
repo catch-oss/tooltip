@@ -2,6 +2,7 @@ tooltips:
   version: VERSION
   js:
     js/tooltips.js: {}
+    js/tooltips.theme.js: {}
   css:
     component:
       css/tooltips.css: {}
