@@ -21,6 +21,16 @@ class EditorTooltipDialog extends FormBase {
   }
 
   public function buildForm(array $form, FormStateInterface $form_state, $a = NULL) {
+    // Data from the text editor.
+    $tooltip_data = $form_state->get('tooltip_data') ?: [];
+
+    // Must be cached on first load or will be lost on form rebuilt.
+    if (isset($form_state->getUserInput()['editor_object'])) {
+      $tooltip_data = $form_state->getUserInput()['editor_object'] ?? [];
+      $form_state->set('tooltip_data', $tooltip_data);
+      $form_state->setCached(TRUE);
+    }
+
     $wrapper_id = Html::getUniqueId($this->getFormId());
     $form_state->set('wrapper_id', $wrapper_id);
 
@@ -30,17 +40,34 @@ class EditorTooltipDialog extends FormBase {
     $form['#prefix'] = '<div id="' . $wrapper_id . '">';
     $form['#suffix'] = '</div>';
 
-    $form['content'] = [
-      '#type' => 'textarea',
-      '#title' => $this->t('Content'),
-      '#default_value' => NULL,
+    // @todo Create vertical tabs.
+    // @todo Add block autocomplete field.
+
+
+    $form['tooltip_text'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Text'),
+      '#default_value' => $tooltip_data['tooltipText'] ?? NULL,
+      '#disabled' => TRUE,
     ];
 
-    $form['placement'] = [
+    $form['tooltip_content'] = [
+      '#type' => 'textarea',
+      '#title' => $this->t('Content'),
+      '#default_value' => $tooltip_data['tooltipContent'] ?? NULL,
+    ];
+
+    $form['tooltip_placement'] = [
       '#type' => 'select',
       '#title' => $this->t('Position'),
-      '#default_value' => NULL,
       '#options' => Tooltip::getPlacementOptions(),
+      '#default_value' => $tooltip_data['tooltipPlacement'] ?? NULL,
+    ];
+
+    $form['tooltip_arrow'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Display arrow'),
+      '#default_value' => $tooltip_data['tooltipArrow'] ?? TRUE,
     ];
 
     $form['actions'] = ['#type' => 'actions'];

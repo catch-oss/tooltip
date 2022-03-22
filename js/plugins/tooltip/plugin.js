@@ -25,26 +25,40 @@
           const saveCallback = function (values) {
             editor.fire('saveSnapshot');
 
-            // Insert tooltip in editor.
-            const el = new CKEDITOR.dom.element('span');
-            if (el.$) {
-              el.$.dataset.tooltip = '';
-              el.$.dataset.tooltipContent = values.content || 'Tooltip content';
-              el.$.dataset.tooltipPlacement = values.placement || 'top';
-              el.$.innerHTML = selection.getSelectedText() || 'Tooltip text';
-
-              const range = selection.getRanges(true)[0];
-              range.shrink(CKEDITOR.SHRINK_TEXT);
-              range.deleteContents();
-              range.insertNode(el);
+            // Get tooltip span or create new.
+            const selection = editor.getSelection();
+            const range = selection.getRanges(true)[0];
+            range.shrink(CKEDITOR.SHRINK_ELEMENT);
+            let span = editor.elementPath(range.getCommonAncestor()).contains('span');
+            if (!span || !span.$) {
+              span = new CKEDITOR.dom.element('span');
+              range.insertNode(span);
             }
+
+            // Update tooltip in editor.
+            span.setHtml(values.tooltip_text || 'Tooltip text');
+            span.setAttribute('data-tooltip', '');
+            span.setAttribute('data-tooltip-content', values.tooltip_content || 'Tooltip content');
+            span.setAttribute('data-tooltip-placement', values.tooltip_placement || 'top');
+            span.setAttribute('data-tooltip-arrow', values.tooltip_arrow || true);
 
             editor.fire('saveSnapshot');
           };
 
           // Parse focused element.
           let existingValues = {};
-          // existingValues = parseAttributes(editor, linkElement);
+          const selection = editor.getSelection();
+          const range = selection.getRanges(true)[0];
+          if (range) {
+            range.shrink(CKEDITOR.SHRINK_TEXT);
+            let span = editor.elementPath(range.getCommonAncestor()).contains('span');
+            if (span && span.$) {
+              existingValues['tooltipText'] = span.$.innerHTML;
+              for (let k in span.$.dataset) {
+                existingValues[k] = span.$.dataset[k];
+              }
+            }
+          }
 
           let dialogSettings = {
             'dialogClass': 'tooltip-dialog',
