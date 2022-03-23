@@ -19,7 +19,7 @@
   function getSelectedElementByTag(editor, tag) {
     const selection = editor.getSelection();
     const selectedElement = selection.getSelectedElement();
-    if (selectedElement && selectedElement.is('span')) {
+    if (selectedElement && selectedElement.is(tag)) {
       return selectedElement;
     }
 
@@ -27,7 +27,9 @@
 
     if (range) {
       range.shrink(CKEDITOR.SHRINK_TEXT);
-      return editor.elementPath(range.getCommonAncestor()).contains(tag, 1);
+      const rangeElement = editor.elementPath(range.getCommonAncestor())
+        .contains(tag, 1);
+      return rangeElement;
     }
 
     return null;
@@ -60,6 +62,9 @@
             let span = getSelectedElementByTag(editor, 'span');
             if (!span || !span.$) {
               span = new CKEDITOR.dom.element('span');
+              const selection = editor.getSelection();
+              const range = selection.getRanges(true)[0];
+              range.shrink(CKEDITOR.SHRINK_TEXT);
               range.insertNode(span);
             }
 
@@ -77,7 +82,7 @@
           let existingValues = {};
           let span = getSelectedElementByTag(editor, 'span');
           if (span && span.$) {
-            existingValues['tooltipText'] = span.$.innerHTML;
+            existingValues['tooltipText'] = span.getHtml();
             for (let k in span.$.dataset) {
               existingValues[k] = span.$.dataset[k];
             }
