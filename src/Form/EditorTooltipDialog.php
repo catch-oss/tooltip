@@ -55,11 +55,13 @@ class EditorTooltipDialog extends FormBase {
       '#access' => !empty($tooltip_text),
     ];
 
+    $tooltip_content = $tooltip_data['tooltipContent'] ?? NULL;
+
     $form['tooltip_content'] = [
       '#type' => 'textarea',
       '#rows' => 2,
       '#title' => $this->t('Content'),
-      '#default_value' => $tooltip_data['tooltipContent'] ?? NULL,
+      '#default_value' => $tooltip_content,
     ];
 
     $default_placement = 'top';
@@ -79,15 +81,17 @@ class EditorTooltipDialog extends FormBase {
 
     $form['actions'] = ['#type' => 'actions'];
 
+    $form['actions']['submit'] = [
+      '#type' => 'submit',
+      '#value' => empty($tooltip_content) ? $this->t('Insert') : $this->t('Update'),
+      '#button_type' => 'primary',
+    ];
+
     $form['actions']['remove'] = [
       '#type' => 'submit',
       '#value' => $this->t('Remove'),
       '#button_type' => 'danger',
-    ];
-    $form['actions']['submit'] = [
-      '#type' => 'submit',
-      '#value' => $this->t('Save'),
-      '#button_type' => 'primary',
+      '#access' => !empty($tooltip_text),
     ];
 
     if ($this->isAjax()) {
@@ -104,7 +108,6 @@ class EditorTooltipDialog extends FormBase {
    */
   public function submitForm(array &$form, FormStateInterface $form_state) {
     // Do your things
-    $debug = TRUE;
   }
 
   /**
@@ -112,6 +115,7 @@ class EditorTooltipDialog extends FormBase {
    */
   protected function successfulAjaxSubmit(array $form, FormStateInterface $form_state) {
     $values = $form_state->getValues();
+    unset($form['op'], $form['actions'], $form['form_build_id'], $form['form_token'], $form['form_id']);
 
     $parents = $form_state->getTriggeringElement()['#parents'] ?? [];
     $values['trigger'] = end($parents);
