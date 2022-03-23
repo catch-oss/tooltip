@@ -2,18 +2,21 @@
 
 MVP:
 
-* Create CKEditor4 filter/button 
-* Create CKEditor5 filter/button 
+* Configure default placement
+* Configure show/hide arrow
+* Create block example with an Ajax form.
 * Create CKEditor Tooltip block autocomplete list
-* Configurable default tooltip placement
 * Write documentation
 
 Other: 
 
+* Create CKEditor5 filter/button 
 * Allow tooltip from entity (e.g. `data-tooltip data-entity-type="user"`)
 * Offer an alternative/migrate path from [`jquery_ui_tooltip`](https://www.drupal.org/project/jquery_ui_tooltip)
 
 ## Done
+
+__Create CKEditor4 filter/button__ => 100%;
 
 __Better access check in custom routes__
 => used `editor.use`
