@@ -27,9 +27,7 @@
 
     if (range) {
       range.shrink(CKEDITOR.SHRINK_TEXT);
-      const rangeElement = editor.elementPath(range.getCommonAncestor())
-        .contains(tag, 1);
-      return rangeElement;
+      return editor.elementPath(range.getCommonAncestor()).contains(tag, 1);
     }
 
     return null;
@@ -60,20 +58,24 @@
 
             // Get tooltip span.
             let span = getSelectedElementByTag(editor, 'span');
+            let isElement = span && span.$;
 
-            // Stop now if remove but nothing selected.
-            if ((!span || !span.$) && values.trigger == 'remove') {
-              return;
-            }
-
-            // Create a new span if nothing selected.
-            if (!span || !span.$ && values.trigger == 'submit') {
+            // Create and insert a new span, if nothing selected.
+            if (!isElement && values.trigger == 'submit') {
               span = new CKEDITOR.dom.element('span');
-              span.setHtml('Tooltip text');
+              span.setHtml(editor.getSelectedHtml(true) || 'Tooltip text');
+              isElement = span && span.$;
+
               const selection = editor.getSelection();
               const range = selection.getRanges(true)[0];
               range.shrink(CKEDITOR.SHRINK_TEXT);
+              range.deleteContents();
               range.insertNode(span);
+            }
+
+            // Stop now remove action and nothing selected.
+            if (!isElement && values.trigger == 'remove') {
+              return;
             }
 
             // Add tooltip data on span.
@@ -97,10 +99,14 @@
           let existingValues = {};
           let span = getSelectedElementByTag(editor, 'span');
           if (span && span.$) {
-            existingValues['tooltipText'] = span.getHtml();
+            existingValues['tooltipText'] = span.getHtml() || span.$.innerHTML;
             for (let k in span.$.dataset) {
               existingValues[k] = span.$.dataset[k];
             }
+          }
+          else {
+            let selection = editor.getSelection();
+            existingValues['tooltipText'] = selection.getSelectedText();
           }
 
           let dialogSettings = {
