@@ -44,24 +44,30 @@ class EditorTooltipDialog extends FormBase {
     // @todo Add block autocomplete field.
 
 
+    $tooltip_text = $tooltip_data['tooltipText'] ?? NULL;
+
     $form['tooltip_text'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Text'),
-      '#default_value' => $tooltip_data['tooltipText'] ?? NULL,
+      '#default_value' => $tooltip_text,
       '#disabled' => TRUE,
+      '#access' => !empty($tooltip_text),
     ];
 
     $form['tooltip_content'] = [
       '#type' => 'textarea',
+      '#rows' => 2,
       '#title' => $this->t('Content'),
       '#default_value' => $tooltip_data['tooltipContent'] ?? NULL,
     ];
+
+    $default_placement = 'top';
 
     $form['tooltip_placement'] = [
       '#type' => 'select',
       '#title' => $this->t('Position'),
       '#options' => Tooltip::getPlacementOptions(),
-      '#default_value' => $tooltip_data['tooltipPlacement'] ?? NULL,
+      '#default_value' => $tooltip_data['tooltipPlacement'] ?? $default_placement,
     ];
 
     $form['tooltip_arrow'] = [
