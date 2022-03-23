@@ -3,11 +3,12 @@
 namespace Drupal\tooltips\Form;
 
 use Drupal\Component\Utility\Html;
+use Drupal\Core\Ajax\AjaxFormHelperTrait;
 use Drupal\Core\Ajax\AjaxResponse;
 use Drupal\Core\Ajax\CloseModalDialogCommand;
-use Drupal\Core\Ajax\HtmlCommand;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Render\Element;
 use Drupal\editor\Ajax\EditorDialogSave;
 use Drupal\tooltips\Plugin\CKEditorPlugin\Tooltip;
 
@@ -15,6 +16,8 @@ use Drupal\tooltips\Plugin\CKEditorPlugin\Tooltip;
  * Provides a tooltip dialog for text editors.
  */
 class EditorTooltipDialog extends FormBase {
+
+  use AjaxFormHelperTrait;
 
   public function getFormId() {
     return 'tooltip_widget';
@@ -32,7 +35,6 @@ class EditorTooltipDialog extends FormBase {
     }
 
     $wrapper_id = Html::getUniqueId($this->getFormId());
-    $form_state->set('wrapper_id', $wrapper_id);
 
     $form['#attached']['library'][] = 'editor/drupal.editor.dialog';
 
@@ -42,7 +44,6 @@ class EditorTooltipDialog extends FormBase {
 
     // @todo Create vertical tabs.
     // @todo Add block autocomplete field.
-
 
     $tooltip_text = $tooltip_data['tooltipText'] ?? NULL;
 
@@ -78,16 +79,23 @@ class EditorTooltipDialog extends FormBase {
 
     $form['actions'] = ['#type' => 'actions'];
 
-    $form['actions']['save_modal'] = [
+    $form['actions']['remove'] = [
+      '#type' => 'submit',
+      '#value' => $this->t('Remove'),
+      '#button_type' => 'danger',
+    ];
+    $form['actions']['submit'] = [
       '#type' => 'submit',
       '#value' => $this->t('Save'),
-      // No regular submit-handler. This form only works via JavaScript.
-      '#submit' => [],
-      '#ajax' => [
-        'callback' => '::submitForm',
-        'event' => 'click',
-      ],
+      '#button_type' => 'primary',
     ];
+
+    if ($this->isAjax()) {
+      foreach (Element::children($form['actions']) as $key) {
+        $form['actions'][$key]['#ajax']['callback'] = '::ajaxSubmit';
+      }
+    }
+
     return $form;
   }
 
@@ -95,22 +103,22 @@ class EditorTooltipDialog extends FormBase {
    * {@inheritdoc}
    */
   public function submitForm(array &$form, FormStateInterface $form_state) {
+    // Do your things
+    $debug = TRUE;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function successfulAjaxSubmit(array $form, FormStateInterface $form_state) {
+    $values = $form_state->getValues();
+
+    $parents = $form_state->getTriggeringElement()['#parents'] ?? [];
+    $values['trigger'] = end($parents);
+
     $response = new AjaxResponse();
-
-    if ($form_state->getErrors()) {
-      unset($form['#prefix'], $form['#suffix']);
-      $form['status_messages'] = [
-        '#type' => 'status_messages',
-        '#weight' => -10,
-      ];
-
-      $wrapper_id = $form_state->get('wrapper_id');
-      $response->addCommand(new HtmlCommand('#' . $wrapper_id, $form));
-    } else {
-      $response->addCommand(new EditorDialogSave($form_state->getValues()));
-      $response->addCommand(new CloseModalDialogCommand());
-    }
-
+    $response->addCommand(new EditorDialogSave($values));
+    $response->addCommand(new CloseModalDialogCommand());
     return $response;
   }
 

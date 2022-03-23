@@ -58,22 +58,39 @@
           const saveCallback = function (values) {
             editor.fire('saveSnapshot');
 
-            // Get tooltip span or create new.
+            // Get tooltip span.
             let span = getSelectedElementByTag(editor, 'span');
-            if (!span || !span.$) {
+            console.log(span);
+
+
+            // Stop now if remove but nothing selected.
+            if ((!span || !span.$) && values.trigger == 'remove') {
+              return;
+            }
+
+            // Create a new span if nothing selected.
+            if (!span || !span.$ && values.trigger == 'submit') {
               span = new CKEDITOR.dom.element('span');
+              span.setHtml('Tooltip text');
               const selection = editor.getSelection();
               const range = selection.getRanges(true)[0];
               range.shrink(CKEDITOR.SHRINK_TEXT);
               range.insertNode(span);
             }
 
-            // Update tooltip in editor.
-            span.setHtml(values.tooltip_text || 'Tooltip text');
-            span.setAttribute('data-tooltip', '');
-            span.setAttribute('data-tooltip-content', values.tooltip_content || 'Tooltip content');
-            span.setAttribute('data-tooltip-placement', values.tooltip_placement || 'top');
-            span.setAttribute('data-tooltip-arrow', values.tooltip_arrow || true);
+            // Add tooltip data on span.
+            if (values.trigger == 'submit') {
+              span.setAttribute('data-tooltip', '');
+              span.setAttribute('data-tooltip-content', values.tooltip_content || 'Tooltip content');
+              span.setAttribute('data-tooltip-placement', values.tooltip_placement || 'top');
+              span.setAttribute('data-tooltip-arrow', values.tooltip_arrow || true);
+            }
+            else if (values.trigger == 'remove') {
+              span.removeAttribute('data-tooltip', '');
+              span.removeAttribute('data-tooltip-content');
+              span.removeAttribute('data-tooltip-placement');
+              span.removeAttribute('data-tooltip-arrow');
+            }
 
             editor.fire('saveSnapshot');
           };
