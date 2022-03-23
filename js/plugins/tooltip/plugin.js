@@ -60,8 +60,6 @@
 
             // Get tooltip span.
             let span = getSelectedElementByTag(editor, 'span');
-            console.log(span);
-
 
             // Stop now if remove but nothing selected.
             if ((!span || !span.$) && values.trigger == 'remove') {
