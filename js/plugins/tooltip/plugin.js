@@ -89,8 +89,8 @@
 
       // Toolbar button execution.
       editor.addCommand('tooltip', {
-        allowedContent: 'span[!data-tooltip,!data-tooltip-placement,!data-tooltip-content]',
-        requiredContent: 'span[data-tooltip,data-tooltip-placement,data-tooltip-content]',
+        allowedContent: 'span[!data-tooltip]',
+        requiredContent: 'span[data-tooltip]',
         exec: function exec(editor) {
           const saveCallback = function (values) {
             editor.fire('saveSnapshot');
@@ -120,10 +120,10 @@
             // Add tooltip data on span.
             if (values.trigger == 'submit') {
               span.setAttribute('data-tooltip', JSON.stringify({
-                'block': values.tooltip_block || null,
-                'content': values.tooltip_content || null,
-                'placement': values.tooltip_placement || editor.config.tooltip.placement,
-                'arrow': values.tooltip_arrow || editor.config.tooltip.arrow,
+                'block': values.block || null,
+                'content': values.content || null,
+                'placement': values.placement || editor.config.tooltip.placement,
+                'arrow': Boolean(values.arrow || editor.config.tooltip.arrow),
               }));
             }
             else if (values.trigger == 'remove') {

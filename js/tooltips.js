@@ -9,66 +9,72 @@
    */
   Drupal.behaviors.tooltips = {
     attach: function (context, settings) {
-      const defaultTooltipPlacement = 'top';
-      // const defaultTooltipPlacement = settings;
-
       // Create tooltip on-the-fly from attribute or from Title.
-      // (e.g. `<span data-tooltip-content="blabla">`).
-      document.querySelectorAll('[data-tooltip-content]').forEach(function (element) {
-        let tooltipContent = element.dataset.tooltipContent || element.title;
-        if (tooltipContent && tooltipContent.length) {
-          let el = document.createElement('div');
-          let uniqueId = Date.now() + '-' + Math.random().toString().slice(2, 4);
-          let displayArrow = Boolean(element.dataset.tooltipArrow || true);
-          el.innerHTML = Drupal.theme.tooltip(uniqueId, tooltipContent, displayArrow);
-          document.body.appendChild(el);
+      function createTooltipOnTheFly(element) {
+        let attr = JSON.parse(element.dataset.tooltip || '{}');
+        let tooltipContent = attr.content || element.title;
+        let tooltipArrow = Boolean(attr.arrow || true);
 
-          // Set [data-tooltip-id] to instanciate tooltip later.
-          element.dataset.tooltip = uniqueId;
-          delete element.dataset.tooltipContent;
+        if (tooltipContent && tooltipContent.length) {
+          let tooltip = document.createElement('div');
+          let uniqueId = Date.now() + '-' + Math.random().toString().slice(2, 4);
+          tooltip.innerHTML = Drupal.theme.tooltip(uniqueId, tooltipContent, tooltipArrow);
+          document.body.appendChild(tooltip);
+
+          // Set block ID in [data-tooltip] on element in case of Ajax refresh,
+          // so tooltip will be instanciated later.
+          element.dataset.tooltip = JSON.stringify({ 'block': uniqueId });
+
+          // Prevent overlapping title.
           delete element.title;
+
+          return tooltip;
         }
-      });
+      };
 
       // Instanciate tooltips.
       once(onceName, triggerSelector, context).forEach(function (element) {
-        // Try to select blocks on page (e.g. `<span data-tooltip-id>`).
-        const tooltipBlockSelector = '[data-tooltip-id="' + element.dataset.tooltip + '"]';
-        let tooltip = document.querySelector(tooltipBlockSelector);
+        let attr;
+        try {
+          attr = JSON.parse(element.dataset.tooltip || '{}');
+        } catch (error) {
+          console.log('Malformatted JSON on tooltip element', element);
+          return;
+        }
 
-        // Stop now.
+        let tooltip;
+        if (attr.block && attr.block.length) {
+          tooltip = document.querySelector('[data-tooltip-id="' + attr.block + '"]');
+        }
+        if (!tooltip) {
+          tooltip = createTooltipOnTheFly(element);
+        }
         if (!tooltip) {
           return;
         }
 
-        // Place [data-popper-arrow] at element root, if necessary.
+        // Move [data-popper-arrow] at Blocks' HTML root.
+        // Otherwise, not displayed correctly is inside [.block__content].
         // @see \Drupal\tooltips\TooltipsBlockBase::preRender();
         let arrow = tooltip.querySelector('[data-popper-arrow]');
         tooltip.appendChild(arrow);
 
-        // Prepare tooltip settings.
-        let elementOptions = JSON.parse(element.dataset.toolipSettings || '{}');
-        if (!elementOptions.placement) {
-          elementOptions.placement = element.dataset.tooltipPlacement || defaultTooltipPlacement;
-        }
+        // @todo Use drupalSettings.default_placement
+        // @todo Use drupalSettings.default_offset
 
-        // Set "data-popper-placement" attribute for custom styling.
-        // There may already be a "data-tooltip-placement" but we use "data-popper-placement"
-        // to match Popper's documentation.
+        // Set attribute to match Popper's documentation.
         // @see https://popper.js.org/docs/v2/tutorial/#arrow
-        element.dataset.popperPlacement = elementOptions.placement;
+        element.dataset.popperPlacement = attr.placement || 'top';
 
-        // Default offset, if not set.
-        elementOptions.modifiers = elementOptions.modifiers || [];
-        if (
-          !elementOptions.modifiers.length ||
-          !elementOptions.modifiers.filter(_modifier => _modifier.name == 'offset')
-        ) {
-          elementOptions.modifiers.push({ name: 'offset', options: { offset: [0, 10] } });
+        // Default offset.
+        let options = {};
+        options.modifiers = attr.modifiers || [];
+        if (!options.modifiers.filter(_modifier => _modifier.name == 'offset')) {
+          options.modifiers.push({ name: 'offset', options: { offset: [0, 10] } });
         }
 
         // Render tooltip.
-        const popperInstance = Popper.createPopper(element, tooltip, elementOptions);
+        const popperInstance = Popper.createPopper(element, tooltip, options);
 
         // Hide tooltip by default.
         tooltip.classList.add('visually-hidden');

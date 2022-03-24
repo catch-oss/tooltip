@@ -138,7 +138,7 @@ class EditorTooltipDialog extends FormBase {
       '#title' => $this->t('Block'),
       '#empty_option' => $this->t('- Select -'),
       '#options' => $block_options,
-      '#default_value' => $tooltip_block,
+      '#default_value' => str_replace('-', '_', $tooltip_block),
       '#disabled' => empty($block_options),
     ];
 
@@ -214,7 +214,7 @@ class EditorTooltipDialog extends FormBase {
 
     // Reformat Block ID to match rendered array.
     // @see \Drupal\tooltips\TooltipBlockBase::build();
-    $values['block'] = Html::getUniqueId($values['block']);
+    $values['block'] = Html::getClass($values['block']);
 
     $response = new AjaxResponse();
     $response->addCommand(new EditorDialogSave($values));
