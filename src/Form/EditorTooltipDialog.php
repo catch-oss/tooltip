@@ -151,6 +151,9 @@ class EditorTooltipDialog extends FormBase {
       '#description' => $this->t('Disabled if <em>Block</em> selected.'),
       '#default_value' => $tooltip_content,
       '#states' => [
+        'visible' => [
+          'select[name="block"]' => ['value' => ''],
+        ],
         'enabled' => [
           'select[name="block"]' => ['value' => ''],
         ],
