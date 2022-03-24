@@ -33,7 +33,46 @@
     return null;
   }
 
+  /**
+   * Parse current selected element or text in Editor.
+   *
+   * Decoded list of tooltip settings from [data-tooltip].
+   *
+   * Also always add the selection's inner HTML.
+   *
+   * @return {Object}
+   *   List of tooltip settings and the text.
+   */
+  function getExistingValues(editor) {
+    let existingValues = {};
 
+    let span = getSelectedElementByTag(editor, 'span');
+
+    // Parse focused element.
+    if (span && span.$) {
+      existingValues['text'] = span.getHtml() || span.$.innerHTML;
+
+      if (span.hasAttribute('data-tooltip')) {
+        let attr = JSON.parse(span.getAttribute('data-tooltip') || '{}');
+        for (let k in attr) {
+          existingValues[k] = attr[k];
+        }
+      }
+    }
+
+    // Parse focused text only.
+    else {
+      let selection = editor.getSelection();
+      existingValues['text'] = selection.getSelectedText();
+    }
+
+    return existingValues;
+  }
+
+
+  /**
+   * Inject Tooltip in CKEditor.
+   */
   CKEDITOR.plugins.add('tooltip', {
     icons: 'tooltip',
 
@@ -63,7 +102,7 @@
             // Create and insert a new span, if nothing selected.
             if (!isElement && values.trigger == 'submit') {
               span = new CKEDITOR.dom.element('span');
-              span.setHtml(editor.getSelectedHtml(true) || 'Tooltip text');
+              span.setHtml(editor.getSelectedHtml(true) || editor.config.tooltip.text);
               isElement = span && span.$;
 
               const selection = editor.getSelection();
@@ -80,34 +119,21 @@
 
             // Add tooltip data on span.
             if (values.trigger == 'submit') {
-              span.setAttribute('data-tooltip', '');
-              span.setAttribute('data-tooltip-content', values.tooltip_content || 'Tooltip content');
-              span.setAttribute('data-tooltip-placement', values.tooltip_placement || 'top');
-              span.setAttribute('data-tooltip-arrow', values.tooltip_arrow || true);
+              span.setAttribute('data-tooltip', JSON.stringify({
+                'block': values.tooltip_block || null,
+                'content': values.tooltip_content || null,
+                'placement': values.tooltip_placement || editor.config.tooltip.placement,
+                'arrow': values.tooltip_arrow || editor.config.tooltip.arrow,
+              }));
             }
             else if (values.trigger == 'remove') {
-              span.removeAttribute('data-tooltip', '');
-              span.removeAttribute('data-tooltip-content');
-              span.removeAttribute('data-tooltip-placement');
-              span.removeAttribute('data-tooltip-arrow');
+              span.removeAttribute('data-tooltip');
             }
 
             editor.fire('saveSnapshot');
           };
 
-          // Parse focused element.
-          let existingValues = {};
-          let span = getSelectedElementByTag(editor, 'span');
-          if (span && span.$) {
-            existingValues['tooltipText'] = span.getHtml() || span.$.innerHTML;
-            for (let k in span.$.dataset) {
-              existingValues[k] = span.$.dataset[k];
-            }
-          }
-          else {
-            let selection = editor.getSelection();
-            existingValues['tooltipText'] = selection.getSelectedText();
-          }
+          let existingValues = getExistingValues(editor);
 
           let dialogSettings = {
             'dialogClass': 'tooltip-dialog',

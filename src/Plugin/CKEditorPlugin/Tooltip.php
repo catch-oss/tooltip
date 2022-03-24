@@ -96,14 +96,31 @@ class Tooltip extends CKEditorPluginBase implements CKEditorPluginCssInterface, 
    * @see editor_image_upload_settings_form()
    */
   public function settingsForm(array $form, FormStateInterface $form_state, Editor $editor) {
-    $settings = $editor->getSettings()['plugins'][$this->getPluginId()] ?? [];
+    $settings = ($editor->getSettings()['plugins'][$this->getPluginId()] ?? []) + [
+      'text' => $this->t('Tooltip text'),
+      'placement' => 'top',
+      'arrow' => TRUE,
+    ];
+
+    $form['text'] = [
+      '#type' => 'textfield',
+      '#title' => t('Text'),
+      '#description' => t('Default text when inserting a new tooltip in editor.'),
+      '#default_value' => $settings['text'],
+    ];
 
     $form['placement'] = [
       '#type' => 'select',
       '#title' => t('Placement'),
       '#description' => t('Default position of tooltips content.'),
-      '#default_value' => $settings['placement'] ?? 'top',
+      '#default_value' => $settings['placement'],
       '#options' => self::getPlacementOptions(),
+    ];
+
+    $form['arrow'] = [
+      '#type' => 'checkbox',
+      '#title' => t('Display arrow'),
+      '#default_value' => $settings['arrow'],
     ];
 
     return $form;

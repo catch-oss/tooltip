@@ -7,10 +7,13 @@ use Drupal\Core\Ajax\AjaxFormHelperTrait;
 use Drupal\Core\Ajax\AjaxResponse;
 use Drupal\Core\Ajax\CloseModalDialogCommand;
 use Drupal\Core\Block\BlockManagerInterface;
+use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Render\Element;
+use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\editor\Ajax\EditorDialogSave;
+use Drupal\editor\Entity\Editor;
 use Drupal\tooltips\Plugin\CKEditorPlugin\Tooltip;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -22,6 +25,20 @@ class EditorTooltipDialog extends FormBase {
   use AjaxFormHelperTrait;
 
   /**
+   * The module handler.
+   *
+   * @var \Drupal\Core\Extension\ModuleHandlerInterface
+   */
+  protected $moduleHandler;
+
+  /**
+   * The route match.
+   *
+   * @var \Drupal\Core\Routing\RouteMatchInterface
+   */
+  protected $routeMatch;
+
+  /**
    * The block manager.
    *
    * @var \Drupal\Core\Block\BlockManagerInterface
@@ -30,11 +47,10 @@ class EditorTooltipDialog extends FormBase {
 
   /**
    * EditorTooltipDialog constructor.
-   *
-   * @param \Drupal\Core\Block\BlockManagerInterface $block_manager
-   *   The block manager.
    */
-  public function __construct(BlockManagerInterface $block_manager) {
+  public function __construct(ModuleHandlerInterface $module_handler, RouteMatchInterface $route_match, BlockManagerInterface $block_manager) {
+    $this->moduleHandler = $module_handler;
+    $this->routeMatch = $route_match;
     $this->blockManager = $block_manager;
   }
 
@@ -43,15 +59,45 @@ class EditorTooltipDialog extends FormBase {
    */
   public static function create(ContainerInterface $container) {
     return new static(
+      $container->get('module_handler'),
+      $container->get('current_route_match'),
       $container->get('plugin.manager.block')
     );
   }
 
   public function getFormId() {
-    return 'tooltip_widget';
+    return 'tooltips_editor_dialog_form';
   }
 
-  public function buildForm(array $form, FormStateInterface $form_state, $a = NULL) {
+  private function getDefaultSettings(FormStateInterface $form_state) {
+    // Get preloaded settings.
+    if ($already_loaded_settings = $form_state->get('default_settings')) {
+      return $already_loaded_settings;
+    }
+
+    // Get settings from tooltip button placed in the Editor.
+    $default_settings = [
+      'text' => t('Tootip text'),
+      'placement' => 'top',
+      'arrow' => true,
+    ];
+
+    $editor = $this->routeMatch->getParameter('editor');
+
+    if ($editor instanceof Editor && $this->moduleHandler->moduleExists('ckeditor')) {
+      $tooltip_plugin = \Drupal::service('plugin.manager.ckeditor.plugin')
+        ->createInstance('tooltip');
+      $default_settings = $tooltip_plugin->getConfig($editor)['tooltip'] ?? [];
+    }
+
+    return $default_settings;
+  }
+
+  public function buildForm(array $form, FormStateInterface $form_state) {
+    // Get default settings.
+    $default_settings = $this->getDefaultSettings($form_state);
+    $form_state->set('default_settings', $default_settings);
+
     // Data from the text editor.
     $tooltip_data = $form_state->get('tooltip_data') ?: [];
 
@@ -71,12 +117,11 @@ class EditorTooltipDialog extends FormBase {
     $form['#suffix'] = '</div>';
 
     // Wrapped text.
-    $tooltip_text = $tooltip_data['tooltipText'] ?? NULL;
-
-    $form['tooltip_text'] = [
+    $tooltip_text = $tooltip_data['text'] ?? NULL;
+    $form['text'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Text'),
-      '#default_value' => $tooltip_text,
+      '#default_value' => $tooltip_text ?? $default_settings['text'],
       '#disabled' => TRUE,
       '#access' => !empty($tooltip_text),
     ];
@@ -87,9 +132,8 @@ class EditorTooltipDialog extends FormBase {
     foreach ($tooltip_blocks as $id => $definition) {
       $block_options[$id] = $definition['admin_label'];
     }
-    $tooltip_block = $tooltip_data['tooltip'] ?? NULL;
-
-    $form['tooltip'] = [
+    $tooltip_block = $tooltip_data['block'] ?? NULL;
+    $form['block'] = [
       '#type' => 'select',
       '#title' => $this->t('Block'),
       '#empty_option' => $this->t('- Select -'),
@@ -99,33 +143,31 @@ class EditorTooltipDialog extends FormBase {
     ];
 
     // Manual tooltip content.
-    $tooltip_content = $tooltip_data['tooltipContent'] ?? NULL;
-
-    $form['tooltip_content'] = [
+    $tooltip_content = $tooltip_data['content'] ?? NULL;
+    $form['content'] = [
       '#type' => 'textarea',
-      '#rows' => 2,
+      '#rows' => 1,
       '#title' => $this->t('Content'),
       '#description' => $this->t('Disabled if <em>Block</em> selected.'),
       '#default_value' => $tooltip_content,
       '#states' => [
         'enabled' => [
-          'select[name="tooltip"]' => ['value' => ''],
+          'select[name="block"]' => ['value' => ''],
         ],
       ],
     ];
 
     // Tooltip styling.
-    $default_placement = 'top'; // @todo Configurable?
-    $form['tooltip_placement'] = [
+    $form['placement'] = [
       '#type' => 'select',
       '#title' => $this->t('Position'),
       '#options' => Tooltip::getPlacementOptions(),
-      '#default_value' => $tooltip_data['tooltipPlacement'] ?? $default_placement,
+      '#default_value' => $tooltip_data['placement'] ?? $default_settings['placement'],
     ];
-    $form['tooltip_arrow'] = [
+    $form['arrow'] = [
       '#type' => 'checkbox',
       '#title' => $this->t('Display arrow'),
-      '#default_value' => $tooltip_data['tooltipArrow'] ?? TRUE,
+      '#default_value' => $tooltip_data['arrow'] ?? $default_settings['arrow'],
     ];
 
     // Actions
@@ -169,6 +211,10 @@ class EditorTooltipDialog extends FormBase {
 
     $parents = $form_state->getTriggeringElement()['#parents'] ?? [];
     $values['trigger'] = end($parents);
+
+    // Reformat Block ID to match rendered array.
+    // @see \Drupal\tooltips\TooltipBlockBase::build();
+    $values['block'] = Html::getUniqueId($values['block']);
 
     $response = new AjaxResponse();
     $response->addCommand(new EditorDialogSave($values));
