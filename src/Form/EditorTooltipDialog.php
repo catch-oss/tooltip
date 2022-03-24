@@ -6,11 +6,13 @@ use Drupal\Component\Utility\Html;
 use Drupal\Core\Ajax\AjaxFormHelperTrait;
 use Drupal\Core\Ajax\AjaxResponse;
 use Drupal\Core\Ajax\CloseModalDialogCommand;
+use Drupal\Core\Block\BlockManagerInterface;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Render\Element;
 use Drupal\editor\Ajax\EditorDialogSave;
 use Drupal\tooltips\Plugin\CKEditorPlugin\Tooltip;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Provides a tooltip dialog for text editors.
@@ -18,6 +20,32 @@ use Drupal\tooltips\Plugin\CKEditorPlugin\Tooltip;
 class EditorTooltipDialog extends FormBase {
 
   use AjaxFormHelperTrait;
+
+  /**
+   * The block manager.
+   *
+   * @var \Drupal\Core\Block\BlockManagerInterface
+   */
+  protected $blockManager;
+
+  /**
+   * EditorTooltipDialog constructor.
+   *
+   * @param \Drupal\Core\Block\BlockManagerInterface $block_manager
+   *   The block manager.
+   */
+  public function __construct(BlockManagerInterface $block_manager) {
+    $this->blockManager = $block_manager;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container) {
+    return new static(
+      $container->get('plugin.manager.block')
+    );
+  }
 
   public function getFormId() {
     return 'tooltip_widget';
@@ -42,9 +70,7 @@ class EditorTooltipDialog extends FormBase {
     $form['#prefix'] = '<div id="' . $wrapper_id . '">';
     $form['#suffix'] = '</div>';
 
-    // @todo Create vertical tabs.
-    // @todo Add block autocomplete field.
-
+    // Wrapped text.
     $tooltip_text = $tooltip_data['tooltipText'] ?? NULL;
 
     $form['tooltip_text'] = [
@@ -55,30 +81,54 @@ class EditorTooltipDialog extends FormBase {
       '#access' => !empty($tooltip_text),
     ];
 
+    // Tooltips blocks.
+    $block_options = [];
+    $tooltip_blocks = $this->blockManager->getGroupedDefinitions()['Tooltips'] ?? [];
+    foreach ($tooltip_blocks as $id => $definition) {
+      $block_options[$id] = $definition['admin_label'];
+    }
+    $tooltip_block = $tooltip_data['tooltip'] ?? NULL;
+
+    $form['tooltip'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Block'),
+      '#empty_option' => $this->t('- Select -'),
+      '#options' => $block_options,
+      '#default_value' => $tooltip_block,
+      '#disabled' => empty($block_options),
+    ];
+
+    // Manual tooltip content.
     $tooltip_content = $tooltip_data['tooltipContent'] ?? NULL;
 
     $form['tooltip_content'] = [
       '#type' => 'textarea',
       '#rows' => 2,
       '#title' => $this->t('Content'),
+      '#description' => $this->t('Disabled if <em>Block</em> selected.'),
       '#default_value' => $tooltip_content,
+      '#states' => [
+        'enabled' => [
+          'select[name="tooltip"]' => ['value' => ''],
+        ],
+      ],
     ];
 
-    $default_placement = 'top';
-
+    // Tooltip styling.
+    $default_placement = 'top'; // @todo Configurable?
     $form['tooltip_placement'] = [
       '#type' => 'select',
       '#title' => $this->t('Position'),
       '#options' => Tooltip::getPlacementOptions(),
       '#default_value' => $tooltip_data['tooltipPlacement'] ?? $default_placement,
     ];
-
     $form['tooltip_arrow'] = [
       '#type' => 'checkbox',
       '#title' => $this->t('Display arrow'),
       '#default_value' => $tooltip_data['tooltipArrow'] ?? TRUE,
     ];
 
+    // Actions
     $form['actions'] = ['#type' => 'actions'];
 
     $form['actions']['submit'] = [
