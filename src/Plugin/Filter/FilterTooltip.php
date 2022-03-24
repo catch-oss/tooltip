@@ -26,16 +26,7 @@ class FilterTooltip extends FilterBase {
 
     if (stristr($text, 'data-tooltip') !== FALSE) {
       $dom = Html::load($text);
-      $xpath = new \DOMXPath($dom);
-      foreach ($xpath->query('//*[@data-tooltip]') as $node) {
-        // Read the data-align attribute's value, then delete it.
-        $align = $node->getAttribute('data-tooltip-align');
-        // $node->removeAttribute('data-align');
-        // $node->setAttribute('class', implode(' ', $classes));
-      }
-
       $result->setProcessedText(Html::serialize($dom));
-
       $result->addAttachments(['library' => [
         'tooltips/tooltips',
       ]]);
@@ -48,14 +39,7 @@ class FilterTooltip extends FilterBase {
    * {@inheritdoc}
    */
   public function tips($long = FALSE) {
-    if ($long) {
-      return $this->t('
-        <p>You can insert tooltips in your content. Examples:</p>
-        ... @tode add details about tooltip-placement OR tooltip block reference.
-      ');
-    } else {
-      return $this->t('Use tooltip button to add <code>data-tooltip</code> on elements.');
-    }
+    return $this->t('Use Tooltip to display HTML when user hover selected text.');
   }
 
 }
