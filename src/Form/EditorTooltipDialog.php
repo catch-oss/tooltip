@@ -6,7 +6,7 @@ use Drupal\Component\Utility\Html;
 use Drupal\Core\Ajax\AjaxFormHelperTrait;
 use Drupal\Core\Ajax\AjaxResponse;
 use Drupal\Core\Ajax\CloseModalDialogCommand;
-use Drupal\Core\Block\BlockManagerInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
@@ -39,19 +39,19 @@ class EditorTooltipDialog extends FormBase {
   protected $routeMatch;
 
   /**
-   * The block manager.
+   * The existing placed blocks.
    *
-   * @var \Drupal\Core\Block\BlockManagerInterface
+   * @var array
    */
-  protected $blockManager;
+  protected $blocks;
 
   /**
    * EditorTooltipDialog constructor.
    */
-  public function __construct(ModuleHandlerInterface $module_handler, RouteMatchInterface $route_match, BlockManagerInterface $block_manager) {
+  public function __construct(ModuleHandlerInterface $module_handler, RouteMatchInterface $route_match, EntityTypeManagerInterface $entity_type_manager) {
     $this->moduleHandler = $module_handler;
     $this->routeMatch = $route_match;
-    $this->blockManager = $block_manager;
+    $this->blocks = $entity_type_manager->getStorage('block')->loadMultiple();
   }
 
   /**
@@ -61,7 +61,7 @@ class EditorTooltipDialog extends FormBase {
     return new static(
       $container->get('module_handler'),
       $container->get('current_route_match'),
-      $container->get('plugin.manager.block')
+      $container->get('entity_type.manager')
     );
   }
 
@@ -128,9 +128,10 @@ class EditorTooltipDialog extends FormBase {
 
     // Tooltips blocks.
     $block_options = [];
-    $tooltip_blocks = $this->blockManager->getGroupedDefinitions()['Tooltips'] ?? [];
-    foreach ($tooltip_blocks as $id => $definition) {
-      $block_options[$id] = $definition['admin_label'];
+    foreach ($this->blocks as $id => $block) {
+      if ($tooltip_id = $block->getPlugin()->getConfiguration()['tooltip_id'] ?? NULL) {
+        $block_options[$tooltip_id] = $block->label();
+      }
     }
     $tooltip_block = $tooltip_data['block'] ?? NULL;
     $form['block'] = [

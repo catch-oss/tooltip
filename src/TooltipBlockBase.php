@@ -4,6 +4,7 @@ namespace Drupal\tooltips;
 
 use Drupal\Component\Utility\Html;
 use Drupal\Core\Block\BlockBase;
+use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Security\TrustedCallbackInterface;
 use Drupal\tooltips\TooltipBlockInterface;
 
@@ -17,18 +18,69 @@ abstract class TooltipBlockBase extends BlockBase implements TrustedCallbackInte
   /**
    * {@inheritdoc}
    */
-  public function build() {
-    $unique_id = Html::getUniqueId($this->getPluginId());
+  public function defaultConfiguration() {
+    return [
+      'tooltip_id' => NULL,
+    ] + parent::defaultConfiguration();
+  }
 
-    $build['#title'] = $this->label();
-    $build['#attributes']['id'] = $unique_id;
+  /**
+   * {@inheritdoc}
+   */
+  public function buildConfigurationForm(array $form, FormStateInterface $form_state) {
+    $form = parent::buildConfigurationForm($form, $form_state);
+
+    $unique_id = $this->configuration['tooltip_id'] ?? NULL;
+
+    $suggested = Html::getUniqueId($this->getPluginId());
+
+    $form['tooltip_id'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Tooltip selector'),
+      '#description' => $this->t('A unique ID used to instanciate tooltip on frontend.') . ' ' . $this->t('Can <u>not</u> be edited later.'),
+      '#required' => TRUE,
+      '#weight' => 9,
+      '#placeholder' => $suggested,
+      '#default_value' => $unique_id,
+      '#disabled' => $unique_id,
+    ];
+
+    return $form;
+  }
+
+
+  /**
+   * {@inheritdoc}
+   */
+  public function validateConfigurationForm(array &$form, FormStateInterface $form_state) {
+    // Check unique value for tooltip_id
+    $exists = FALSE;
+    if (!$exists) {
+      $form_state->setErrorByName('tooltip_id', $this->t('This Tooltip ID is already in use.'));
+      return;
+    }
+
+    parent::validateConfigurationForm($form, $form_state);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function submitConfigurationForm(array &$form, FormStateInterface $form_state) {
+    $this->configuration['tooltip_id'] = $form_state->getValue('tooltip_id');
+    parent::submitConfigurationForm($form, $form_state);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function build() {
     $build['#attributes']['class'][] = 'tooltip';
     $build['#attributes']['class'][] = 'visually-hidden';
-    $build['#attributes']['data-tooltip-id'] = $unique_id;
 
-    // Popper arrow.
-    // @see https://popper.js.org/docs/v2/tutorial/#arrow
-    // @see https://popper.js.org/docs/v2/modifiers/arrow/
+    $build['#attributes']['data-tooltip-id'] = $this->configuration['tooltip_id'] ?? '';
+
+    // Custom attributes.
     $build['#pre_render'][] = '\Drupal\tooltips\TooltipBlockBase::preRender';
 
     // Populate block content.
@@ -51,9 +103,10 @@ abstract class TooltipBlockBase extends BlockBase implements TrustedCallbackInte
    * @see js/tooltips.js
    */
   public static function preRender(array $build) {
-    $build['arrow'] = [
-      '#markup' => '<div data-popper-arrow class="tooltip-arrow"></div>',
-    ];
+    // Popper arrow.
+    // @see https://popper.js.org/docs/v2/tutorial/#arrow
+    // @see https://popper.js.org/docs/v2/modifiers/arrow/
+    $build['arrow'] = ['#markup' => '<div data-popper-arrow class="tooltip-arrow"></div>'];
 
     return $build;
   }
