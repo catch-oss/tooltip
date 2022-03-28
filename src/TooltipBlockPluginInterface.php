@@ -5,7 +5,7 @@ namespace Drupal\tooltip;
 /**
  * Defines common methods for Tooltip blocks.
  */
-interface TooltipBlockInterface {
+interface TooltipBlockPluginInterface {
 
   /**
    * Create the block content.

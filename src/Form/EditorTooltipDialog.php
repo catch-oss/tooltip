@@ -2,12 +2,12 @@
 
 namespace Drupal\tooltip\Form;
 
-use Drupal\block\BlockRepositoryInterface;
 use Drupal\Component\Utility\Html;
 use Drupal\Core\Ajax\AjaxFormHelperTrait;
 use Drupal\Core\Ajax\AjaxResponse;
 use Drupal\Core\Ajax\CloseModalDialogCommand;
 use Drupal\Core\Database\Connection;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
@@ -16,6 +16,7 @@ use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\editor\Ajax\EditorDialogSave;
 use Drupal\editor\Entity\Editor;
 use Drupal\tooltip\Plugin\CKEditorPlugin\Tooltip;
+use Drupal\tooltip\TooltipBlockPluginInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -53,18 +54,17 @@ class EditorTooltipDialog extends FormBase {
     ModuleHandlerInterface $module_handler,
     RouteMatchInterface $route_match,
     Connection $database,
-    BlockRepositoryInterface $block_repository
+    EntityTypeManagerInterface $entity_type_manager
   ) {
     $this->moduleHandler = $module_handler;
     $this->routeMatch = $route_match;
 
     // Load placed blocks.
     $tooltip_blocks = [];
-    foreach ($block_repository->getVisibleBlocksPerRegion() as $region => $list) {
-      foreach ($list as $block) {
-        if ($block instanceof TooltipBlockInterface) {
-          $tooltip_blocks[$block->uuid()] = $block->label() . ' (' . $region . ')';
-        }
+    $blocks = $entity_type_manager->getStorage('block')->loadMultiple();
+    foreach ($blocks as $id => $block) {
+      if ($block->getPlugin() instanceof TooltipBlockPluginInterface) {
+        $tooltip_blocks[$block->uuid()] = $block->label() . ' (' . $region . ')';
       }
     }
 
@@ -95,7 +95,7 @@ class EditorTooltipDialog extends FormBase {
       $container->get('module_handler'),
       $container->get('current_route_match'),
       $container->get('database'),
-      $container->get('block.repository')
+      $container->get('entity_type.manager')
     );
   }
 

@@ -2,18 +2,16 @@
 
 namespace Drupal\tooltip;
 
-use Drupal\Component\Utility\Html;
 use Drupal\Core\Block\BlockBase;
-use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Security\TrustedCallbackInterface;
-use Drupal\tooltip\TooltipBlockInterface;
+use Drupal\tooltip\TooltipBlockPluginInterface;
 
 /**
  * Defines a base block implementation that most Tooltip blocks will extend.
  *
  * @ingroup block_api
  */
-abstract class TooltipBlockBase extends BlockBase implements TrustedCallbackInterface, TooltipBlockInterface {
+abstract class TooltipBlockBase extends BlockBase implements TrustedCallbackInterface, TooltipBlockPluginInterface {
 
   /**
    * {@inheritdoc}
