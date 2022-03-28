@@ -124,8 +124,9 @@
       once(onceName, triggerSelector, context).forEach(function (element) {
         // Get block if placed on the same page OR create tooltip content element.
         let attr = JSON.parse(element.dataset.tooltip || '{}');
-        let tooltipQuerySelector = '[data-tooltip-id="' + attr.block + '"]';
+        let tooltipQuerySelector = '.tooltip[data-uuid="' + attr.block + '"]';
         let tooltip = document.querySelector(tooltipQuerySelector);
+        console.log(tooltipQuerySelector, tooltip);
 
         // Retrieve tooltip's content dynamically.
         // @see tooltip.routing.yml
