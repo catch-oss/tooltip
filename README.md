@@ -1,4 +1,4 @@
-# Tooltips
+# Tooltip
 
 Display always well-positionned tooltip when users hover texts.
 

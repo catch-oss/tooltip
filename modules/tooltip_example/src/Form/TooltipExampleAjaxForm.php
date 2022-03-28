@@ -1,6 +1,6 @@
 <?php
 
-namespace Drupal\tooltips_example\Form;
+namespace Drupal\tooltip_example\Form;
 
 use Drupal\Core\Ajax\AjaxFormHelperTrait;
 use Drupal\Core\Ajax\AjaxResponse;
@@ -19,7 +19,7 @@ class TooltipExampleAjaxForm extends FormBase {
    * {@inheritdoc}
    */
   public function getFormId() {
-    return 'tooltips_example_ajax_form';
+    return 'tooltip_example_ajax_form';
   }
 
   /**

@@ -1,12 +1,12 @@
 <?php
 
-namespace Drupal\tooltips;
+namespace Drupal\tooltip;
 
 use Drupal\Component\Utility\Html;
 use Drupal\Core\Block\BlockBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Security\TrustedCallbackInterface;
-use Drupal\tooltips\TooltipBlockInterface;
+use Drupal\tooltip\TooltipBlockInterface;
 
 /**
  * Defines a base block implementation that most Tooltip blocks will extend.
@@ -81,13 +81,13 @@ abstract class TooltipBlockBase extends BlockBase implements TrustedCallbackInte
     $build['#attributes']['data-tooltip-id'] = $this->configuration['tooltip_id'] ?? '';
 
     // Custom attributes.
-    $build['#pre_render'][] = '\Drupal\tooltips\TooltipBlockBase::preRender';
+    $build['#pre_render'][] = '\Drupal\tooltip\TooltipBlockBase::preRender';
 
     // Populate block content.
     $this->tooltip($build);
 
     // Attach required JS library.
-    $build['#attached']['library'][] = 'tooltips/tooltips';
+    $build['#attached']['library'][] = 'tooltip/tooltip';
 
     return $build;
   }
@@ -100,7 +100,7 @@ abstract class TooltipBlockBase extends BlockBase implements TrustedCallbackInte
    * It is consequently move at this block's div root via JavaScript.
    *
    * @see \Drupal\block\BlockViewBuilder::preRender();
-   * @see js/tooltips.js
+   * @see js/tooltip.js
    */
   public static function preRender(array $build) {
     // Popper arrow.

@@ -1,7 +1,7 @@
-tooltips.editor_dialog:
+tooltip.editor_dialog:
   path: '/editor/dialog/tooltip/{editor}'
   defaults:
-    _form: '\Drupal\tooltips\Form\EditorTooltipDialog'
+    _form: '\Drupal\tooltip\Form\EditorTooltipDialog'
     _title: 'Tooltip'
   options:
     parameters:

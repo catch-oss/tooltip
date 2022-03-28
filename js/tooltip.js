@@ -1,13 +1,13 @@
 (function (Drupal, Popper) {
-  const onceName = 'tooltips';
+  const onceName = 'tooltip';
   const triggerSelector = '[data-tooltip]';
-  const tooltipsSelector = '[data-tooltip-id]';
+  const tooltipSelector = '[data-tooltip-id]';
   const tooltipHoverTimeout = 250;
 
   /**
-   * Enable tooltips elements.
+   * Enable tooltip elements.
    */
-  Drupal.behaviors.tooltips = {
+  Drupal.behaviors.tooltip = {
     attach: function (context, settings) {
       // Create tooltip on-the-fly from attribute or from Title.
       function createTooltipOnTheFly(element) {
@@ -32,7 +32,7 @@
         }
       };
 
-      // Instanciate tooltips.
+      // Instanciate tooltip.
       once(onceName, triggerSelector, context).forEach(function (element) {
         let attr;
         try {
@@ -55,7 +55,7 @@
 
         // Move [data-popper-arrow] at Blocks' HTML root.
         // Otherwise, not displayed correctly is inside [.block__content].
-        // @see \Drupal\tooltips\TooltipsBlockBase::preRender();
+        // @see \Drupal\tooltip\TooltipBlockBase::preRender();
         let arrow = tooltip.querySelector('[data-popper-arrow]');
         tooltip.appendChild(arrow);
 
@@ -122,8 +122,8 @@
         }
       });
 
-      // Hide tooltips by default, if necessary.
-      once(onceName, tooltipsSelector, context).forEach(function (element) {
+      // Hide tooltip by default, if necessary.
+      once(onceName, tooltipSelector, context).forEach(function (element) {
         if (!element.classList.contains('visually-hidden')) {
           element.classList.add('visually-hidden');
         }
@@ -132,7 +132,7 @@
     detach(context, settings, trigger) {
       if (trigger === 'unload') {
         once.remove(onceName, triggerSelector, context);
-        once.remove(onceName, tooltipsSelector, context);
+        once.remove(onceName, tooltipSelector, context);
       }
     },
   }

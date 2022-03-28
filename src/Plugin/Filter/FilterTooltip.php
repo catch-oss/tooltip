@@ -1,6 +1,6 @@
 <?php
 
-namespace Drupal\tooltips\Plugin\Filter;
+namespace Drupal\tooltip\Plugin\Filter;
 
 use Drupal\Component\Utility\Html;
 use Drupal\filter\FilterProcessResult;
@@ -28,7 +28,7 @@ class FilterTooltip extends FilterBase {
       $dom = Html::load($text);
       $result->setProcessedText(Html::serialize($dom));
       $result->addAttachments(['library' => [
-        'tooltips/tooltips',
+        'tooltip/tooltip',
       ]]);
     }
 

@@ -26,4 +26,4 @@ __Validate filter to force `span data-tooltip data-tooltip-placement data-toolti
 
 
 __Use `Drupal.theme.tooltip` to inject HTML in editor__  
-=> created `tooltips.theme.js`
+=> created `tooltip.theme.js`

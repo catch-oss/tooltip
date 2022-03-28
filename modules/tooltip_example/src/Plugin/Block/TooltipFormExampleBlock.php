@@ -1,17 +1,17 @@
 <?php
 
-namespace Drupal\tooltips_example\Plugin\Block;
+namespace Drupal\tooltip_example\Plugin\Block;
 
-use Drupal\tooltips\TooltipBlockBase;
-use Drupal\tooltips_example\Form\TooltipExampleAjaxForm;
+use Drupal\tooltip\TooltipBlockBase;
+use Drupal\tooltip_example\Form\TooltipExampleAjaxForm;
 
 /**
  * Example of a custom Tooltip block.
  *
  * @Block(
- *   id = "tooltips_form_example_block",
+ *   id = "tooltip_form_example_block",
  *   admin_label = @Translation("Tooltip Form example block"),
- *   category = @Translation("Tooltips")
+ *   category = @Translation("Tooltip")
  * )
  */
 class TooltipFormExampleBlock extends TooltipBlockBase {

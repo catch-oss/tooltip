@@ -1,16 +1,16 @@
 <?php
 
-namespace Drupal\tooltips_example\Plugin\Block;
+namespace Drupal\tooltip_example\Plugin\Block;
 
-use Drupal\tooltips\TooltipBlockBase;
+use Drupal\tooltip\TooltipBlockBase;
 
 /**
  * Example of a custom Tooltip block.
  *
  * @Block(
- *   id = "tooltips_example_block",
+ *   id = "tooltip_example_block",
  *   admin_label = @Translation("Tooltip example block"),
- *   category = @Translation("Tooltips")
+ *   category = @Translation("Tooltip")
  * )
  */
 class TooltipExampleBlock extends TooltipBlockBase {

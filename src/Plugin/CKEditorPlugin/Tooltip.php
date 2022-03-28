@@ -1,6 +1,6 @@
 <?php
 
-namespace Drupal\tooltips\Plugin\CKEditorPlugin;
+namespace Drupal\tooltip\Plugin\CKEditorPlugin;
 
 use Drupal\ckeditor\CKEditorPluginBase;
 use Drupal\ckeditor\CKEditorPluginConfigurableInterface;
@@ -15,7 +15,7 @@ use Drupal\editor\Entity\Editor;
  * @CKEditorPlugin(
  *   id = "tooltip",
  *   label = @Translation("Tooltip"),
- *   module = "tooltips"
+ *   module = "tooltip"
  * )
  */
 class Tooltip extends CKEditorPluginBase implements CKEditorPluginCssInterface, CKEditorPluginConfigurableInterface {
@@ -24,7 +24,7 @@ class Tooltip extends CKEditorPluginBase implements CKEditorPluginCssInterface, 
    * Get path to plugin folder.
    */
   public function getPluginFolderPath() {
-    return $this->getModulePath('tooltips') . '/js/plugins/tooltip';
+    return $this->getModulePath('tooltip') . '/js/plugins/tooltip';
   }
 
   /**
@@ -45,7 +45,7 @@ class Tooltip extends CKEditorPluginBase implements CKEditorPluginCssInterface, 
     }
 
     // Display button if permission.
-    $dialog_url = Url::fromRoute('tooltips.editor_dialog', [
+    $dialog_url = Url::fromRoute('tooltip.editor_dialog', [
       'editor' => $editor->getFilterFormat()->id(),
     ]);
     if ($dialog_url->access()) {
@@ -85,7 +85,7 @@ class Tooltip extends CKEditorPluginBase implements CKEditorPluginCssInterface, 
    */
   public function getCssFiles(Editor $editor) {
     return [
-      $this->getModulePath('tooltips') . '/css/plugins/tooltips/ckeditor.tooltip.css',
+      $this->getModulePath('tooltip') . '/css/plugins/tooltip/ckeditor.tooltip.css',
     ];
   }
 
@@ -112,7 +112,7 @@ class Tooltip extends CKEditorPluginBase implements CKEditorPluginCssInterface, 
     $form['placement'] = [
       '#type' => 'select',
       '#title' => t('Placement'),
-      '#description' => t('Default position of tooltips content.'),
+      '#description' => t('Default position of tooltip content.'),
       '#default_value' => $settings['placement'],
       '#options' => self::getPlacementOptions(),
     ];

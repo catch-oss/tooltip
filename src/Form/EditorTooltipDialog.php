@@ -1,6 +1,6 @@
 <?php
 
-namespace Drupal\tooltips\Form;
+namespace Drupal\tooltip\Form;
 
 use Drupal\Component\Utility\Html;
 use Drupal\Core\Ajax\AjaxFormHelperTrait;
@@ -14,7 +14,7 @@ use Drupal\Core\Render\Element;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\editor\Ajax\EditorDialogSave;
 use Drupal\editor\Entity\Editor;
-use Drupal\tooltips\Plugin\CKEditorPlugin\Tooltip;
+use Drupal\tooltip\Plugin\CKEditorPlugin\Tooltip;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -66,7 +66,7 @@ class EditorTooltipDialog extends FormBase {
   }
 
   public function getFormId() {
-    return 'tooltips_editor_dialog_form';
+    return 'tooltip_editor_dialog_form';
   }
 
   private function getDefaultSettings(FormStateInterface $form_state) {
@@ -126,7 +126,7 @@ class EditorTooltipDialog extends FormBase {
       '#access' => !empty($tooltip_text),
     ];
 
-    // Tooltips blocks.
+    // Tooltip blocks.
     $block_options = [];
     foreach ($this->blocks as $id => $block) {
       if ($tooltip_id = $block->getPlugin()->getConfiguration()['tooltip_id'] ?? NULL) {
@@ -217,7 +217,7 @@ class EditorTooltipDialog extends FormBase {
     $values['trigger'] = end($parents);
 
     // Reformat Block ID to match rendered array.
-    // @see \Drupal\tooltips\TooltipBlockBase::build();
+    // @see \Drupal\tooltip\TooltipBlockBase::build();
     $values['block'] = Html::getClass($values['block']);
 
     $response = new AjaxResponse();

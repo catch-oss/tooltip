@@ -1,11 +1,11 @@
-tooltips:
+tooltip:
   version: VERSION
   js:
-    js/tooltips.js: {}
-    js/tooltips.theme.js: {}
+    js/tooltip.js: {}
+    js/tooltip.theme.js: {}
   css:
     component:
-      css/tooltips.css: {}
+      css/tooltip.css: {}
   dependencies:
     - core/drupal
     - core/drupalSettings

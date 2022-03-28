@@ -1,6 +1,6 @@
 <?php
 
-namespace Drupal\tooltips;
+namespace Drupal\tooltip;
 
 /**
  * Defines common methods for Tooltip blocks.

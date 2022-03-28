@@ -1,12 +1,12 @@
 <?php
 
-namespace Drupal\tooltips\Plugin\Block;
+namespace Drupal\tooltip\Plugin\Block;
 
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\node\NodeInterface;
-use Drupal\tooltips\TooltipBlockBase;
+use Drupal\tooltip\TooltipBlockBase;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -15,7 +15,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  * @Block(
  *   id = "tooltip_node_block",
  *   admin_label = @Translation("Tooltip from Node"),
- *   category = @Translation("Tooltips")
+ *   category = @Translation("Tooltip")
  * )
  */
 class TooltipNodeBlock extends TooltipBlockBase implements ContainerFactoryPluginInterface {
