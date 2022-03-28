@@ -18,70 +18,15 @@ abstract class TooltipBlockBase extends BlockBase implements TrustedCallbackInte
   /**
    * {@inheritdoc}
    */
-  public function defaultConfiguration() {
-    return [
-      'tooltip_id' => NULL,
-    ] + parent::defaultConfiguration();
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  public function buildConfigurationForm(array $form, FormStateInterface $form_state) {
-    $form = parent::buildConfigurationForm($form, $form_state);
-
-    $unique_id = $this->configuration['tooltip_id'] ?? NULL;
-
-    $suggested = Html::getUniqueId($this->getPluginId());
-
-    $form['tooltip_id'] = [
-      '#type' => 'textfield',
-      '#title' => $this->t('Tooltip selector'),
-      '#description' => $this->t('A unique ID used to instanciate tooltip on frontend.') . ' ' . $this->t('Can <u>not</u> be edited later.'),
-      '#required' => TRUE,
-      '#weight' => 9,
-      '#placeholder' => $suggested,
-      '#default_value' => $unique_id,
-      '#disabled' => $unique_id,
-    ];
-
-    return $form;
-  }
-
-
-  /**
-   * {@inheritdoc}
-   */
-  public function validateConfigurationForm(array &$form, FormStateInterface $form_state) {
-    // Check unique value for tooltip_id
-    $exists = FALSE;
-    if (!$exists) {
-      $form_state->setErrorByName('tooltip_id', $this->t('This Tooltip ID is already in use.'));
-      return;
-    }
-
-    parent::validateConfigurationForm($form, $form_state);
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  public function submitConfigurationForm(array &$form, FormStateInterface $form_state) {
-    $this->configuration['tooltip_id'] = $form_state->getValue('tooltip_id');
-    parent::submitConfigurationForm($form, $form_state);
-  }
-
-  /**
-   * {@inheritdoc}
-   */
   public function build() {
+    // Set custom attributes.
+    // Important note: [data-uuid] cannot be set here.
+    // @see tooltip_block_view_alter();
     $build['#attributes']['class'][] = 'tooltip';
     $build['#attributes']['class'][] = 'visually-hidden';
 
-    $build['#attributes']['data-tooltip-id'] = $this->configuration['tooltip_id'] ?? '';
-
-    // Custom attributes.
-    $build['#pre_render'][] = '\Drupal\tooltip\TooltipBlockBase::preRender';
+    // Append arrow.
+    $build['#pre_render'][] = '\Drupal\tooltip\TooltipBlockBase::appendArrow';
 
     // Populate block content.
     $this->tooltip($build);
@@ -102,7 +47,7 @@ abstract class TooltipBlockBase extends BlockBase implements TrustedCallbackInte
    * @see \Drupal\block\BlockViewBuilder::preRender();
    * @see js/tooltip.js
    */
-  public static function preRender(array $build) {
+  public static function appendArrow(array $build) {
     // Popper arrow.
     // @see https://popper.js.org/docs/v2/tutorial/#arrow
     // @see https://popper.js.org/docs/v2/modifiers/arrow/
@@ -115,7 +60,7 @@ abstract class TooltipBlockBase extends BlockBase implements TrustedCallbackInte
    * {@inheritdoc}
    */
   public static function trustedCallbacks() {
-    return ['preRender'];
+    return ['appendArrow'];
   }
 
 }

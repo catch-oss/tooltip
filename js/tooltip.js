@@ -1,7 +1,7 @@
 (function (Drupal, Popper) {
   const onceName = 'tooltip';
   const triggerSelector = '[data-tooltip]';
-  const tooltipSelector = '[data-tooltip-id]';
+  const tooltipSelector = '.tooltip[data-uuid]';
   const tooltipHoverTimeout = 250;
 
   /**
@@ -9,51 +9,49 @@
    */
   Drupal.behaviors.tooltip = {
     attach: function (context, settings) {
-      // Create tooltip on-the-fly from attribute or from Title.
-      function createTooltipOnTheFly(element) {
+      /**
+       * Generate tooltip from arbitrary content.
+       *
+       * @param {string} content
+       * @param {boolean} displayArrow
+       *
+       * @returns DOMElement|null
+       */
+      function createTooltipFromElement(element) {
         let attr = JSON.parse(element.dataset.tooltip || '{}');
-        let tooltipContent = attr.content || element.title;
-        let tooltipArrow = Boolean(attr.arrow || true);
-
-        if (tooltipContent && tooltipContent.length) {
-          let tooltip = document.createElement('div');
-          let uniqueId = Date.now() + '-' + Math.random().toString().slice(2, 4);
-          tooltip.innerHTML = Drupal.theme.tooltip(uniqueId, tooltipContent, tooltipArrow);
-          document.body.appendChild(tooltip);
-
-          // Set block ID in [data-tooltip] on element in case of Ajax refresh,
-          // so tooltip will be instanciated later.
-          element.dataset.tooltip = JSON.stringify({ 'block': uniqueId });
-
-          // Prevent overlapping title.
-          delete element.title;
-
-          return tooltip;
+        let displayArrow = Boolean(attr.arrow || true);
+        let content = attr.content || element.title;
+        if (!content.length) {
+          return;
         }
+
+        let uniqueId = Date.now() + '-' + Math.random().toString().slice(2, 4);
+        let tooltip = document.createElement('div');
+        tooltip.classList.add('tooltip');
+        tooltip.dataset.uuid = uniqueId;
+        tooltip.innerHTML = content;
+        if (displayArrow) {
+          tooltip.innerHTML += '<div data-popper-arrow></div>';
+        }
+        document.body.appendChild(tooltip);
+
+        // Set block ID in [data-tooltip] on element in case of Ajax refresh,
+        // so tooltip will be instanciated later.
+        element.dataset.tooltip = JSON.stringify({ 'block': uniqueId });
+
+        // Prevent overlapping title.
+        delete element.title;
+
+        return tooltip;
       };
 
-      // Instanciate tooltip.
-      once(onceName, triggerSelector, context).forEach(function (element) {
-        let attr;
-        try {
-          attr = JSON.parse(element.dataset.tooltip || '{}');
-        } catch (error) {
-          console.log('Malformatted JSON on tooltip element', element);
-          return;
-        }
+      /**
+       *
+       * @param {*} tooltip
+       */
+      function instanciateTooltip(element, tooltip) {
+        let attr = JSON.parse(element.dataset.tooltip || '{}');
 
-        let tooltip;
-        if (attr.block && attr.block.length) {
-          tooltip = document.querySelector('[data-tooltip-id="' + attr.block + '"]');
-        }
-        if (!tooltip) {
-          tooltip = createTooltipOnTheFly(element);
-        }
-        if (!tooltip) {
-          return;
-        }
-
-        // Move [data-popper-arrow] at Blocks' HTML root.
         // Otherwise, not displayed correctly is inside [.block__content].
         // @see \Drupal\tooltip\TooltipBlockBase::preRender();
         let arrow = tooltip.querySelector('[data-popper-arrow]');
@@ -120,6 +118,43 @@
         if (element.tagName == 'A') {
           element.addEventListener('click', function (e) { e.preventDefault(); });
         }
+      };
+
+      // Read and instanciate Tooltips.
+      once(onceName, triggerSelector, context).forEach(function (element) {
+        // Get block if placed on the same page OR create tooltip content element.
+        let attr = JSON.parse(element.dataset.tooltip || '{}');
+        let tooltipQuerySelector = '[data-tooltip-id="' + attr.block + '"]';
+        let tooltip = document.querySelector(tooltipQuerySelector);
+
+        // Retrieve tooltip's content dynamically.
+        // @see tooltip.routing.yml
+        if (!tooltip && Boolean(attr.block)) {
+          const ajaxObject = Drupal.ajax({ url: Drupal.url(`tooltip/block/${attr.block}`) });
+          ajaxObject.success = function (response, status) {
+            element.dataset.tooltip = JSON.stringify({ 'content': response.content });
+            tooltip = createTooltipFromElement(element);
+            if (tooltip) {
+              instanciateTooltip(element, tooltip);
+            } else {
+              // Remove attributes for a cleaner frontend.
+              delete element.dataset.tooltip;
+            }
+          };
+          ajaxObject.execute();
+          return;
+        }
+
+        if (!tooltip) {
+          tooltip = createTooltipFromElement(element);
+        }
+
+        if (tooltip) {
+          instanciateTooltip(element, tooltip);
+        } else {
+          // Remove attributes for a cleaner frontend.
+          delete element.dataset.tooltip;
+        }
       });
 
       // Hide tooltip by default, if necessary.
@@ -136,4 +171,5 @@
       }
     },
   }
+
 })(Drupal, Popper);

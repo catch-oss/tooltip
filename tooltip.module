@@ -1,0 +1,31 @@
+<?php
+
+/**
+ * @file
+ * A module to craft beautiful Tootlip content.
+ */
+
+use \Drupal\Core\Block\BlockPluginInterface;
+
+/**
+ * Implements hook_block_view_alter().
+ */
+function tooltip_block_view_alter(array &$build, BlockPluginInterface $plugin) {
+  // Set attribute to instanciate tooltip.
+  $block = $build['#block'] ?? NULL;
+  if ($block instanceof \Drupal\block\Entity\Block) {
+    if (!isset($build['#attributes']['data-uuid'])) {
+      $build['#attributes']['data-uuid'] = $block->uuid();
+    }
+  }
+}
+
+/**
+ * Implements hook_block_content_view_alter().
+ */
+function tooltip_block_content_view_alter(array &$build, \Drupal\block_content\Entity\BlockContent$block) {
+  // Set attribute to instanciate tooltip.
+  if (!isset($build['#attributes']['data-uuid'])) {
+    $build['#attributes']['data-uuid'] = $block->uuid();
+  }
+}

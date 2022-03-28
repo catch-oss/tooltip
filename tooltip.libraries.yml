@@ -2,7 +2,6 @@ tooltip:
   version: VERSION
   js:
     js/tooltip.js: {}
-    js/tooltip.theme.js: {}
   css:
     component:
       css/tooltip.css: {}

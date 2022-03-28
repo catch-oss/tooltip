@@ -1,3 +1,11 @@
+tooltip.block:
+  path: '/tooltip/block/{uuid}'
+  defaults:
+    _controller: '\Drupal\tooltip\Controller\TooltipController::getBlock'
+    _title: 'Tooltip'
+  requirements:
+    _access: 'TRUE'
+
 tooltip.editor_dialog:
   path: '/editor/dialog/tooltip/{editor}'
   defaults:

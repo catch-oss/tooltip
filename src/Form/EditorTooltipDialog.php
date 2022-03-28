@@ -2,11 +2,12 @@
 
 namespace Drupal\tooltip\Form;
 
+use Drupal\block\BlockRepositoryInterface;
 use Drupal\Component\Utility\Html;
 use Drupal\Core\Ajax\AjaxFormHelperTrait;
 use Drupal\Core\Ajax\AjaxResponse;
 use Drupal\Core\Ajax\CloseModalDialogCommand;
-use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Database\Connection;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
@@ -48,10 +49,42 @@ class EditorTooltipDialog extends FormBase {
   /**
    * EditorTooltipDialog constructor.
    */
-  public function __construct(ModuleHandlerInterface $module_handler, RouteMatchInterface $route_match, EntityTypeManagerInterface $entity_type_manager) {
+  public function __construct(
+    ModuleHandlerInterface $module_handler,
+    RouteMatchInterface $route_match,
+    Connection $database,
+    BlockRepositoryInterface $block_repository
+  ) {
     $this->moduleHandler = $module_handler;
     $this->routeMatch = $route_match;
-    $this->blocks = $entity_type_manager->getStorage('block')->loadMultiple();
+
+    // Load placed blocks.
+    $tooltip_blocks = [];
+    foreach ($block_repository->getVisibleBlocksPerRegion() as $region => $list) {
+      foreach ($list as $block) {
+        if ($block instanceof TooltipBlockInterface) {
+          $tooltip_blocks[$block->uuid()] = $block->label() . ' (' . $region . ')';
+        }
+      }
+    }
+
+    // Load content blocks, if possible.
+    $content_blocks = [];
+    if ($this->moduleHandler->moduleExists('block_content')) {
+      $query = $database->select('block_content_field_data', 'bf')
+        ->fields('bf', ['info'])
+        ->fields('bc', ['uuid']);
+      $query->innerJoin('block_content', 'bc', 'bf.id = bc.id');
+      $results = $query->execute()->fetchAll();
+      foreach ($results as $block) {
+        $content_blocks[$block->uuid] = $block->info . ' ( Block Content )';
+      }
+    }
+
+    $this->blocks = [
+      'Tooltip blocks' => $tooltip_blocks,
+      'Content blocks' => $content_blocks,
+    ];
   }
 
   /**
@@ -61,14 +94,21 @@ class EditorTooltipDialog extends FormBase {
     return new static(
       $container->get('module_handler'),
       $container->get('current_route_match'),
-      $container->get('entity_type.manager')
+      $container->get('database'),
+      $container->get('block.repository')
     );
   }
 
+  /**
+   * {@inheritDoc}
+   */
   public function getFormId() {
     return 'tooltip_editor_dialog_form';
   }
 
+  /**
+   * {@inheritDoc}
+   */
   private function getDefaultSettings(FormStateInterface $form_state) {
     // Get preloaded settings.
     if ($already_loaded_settings = $form_state->get('default_settings')) {
@@ -93,6 +133,9 @@ class EditorTooltipDialog extends FormBase {
     return $default_settings;
   }
 
+  /**
+   * {@inheritDoc}
+   */
   public function buildForm(array $form, FormStateInterface $form_state) {
     // Get default settings.
     $default_settings = $this->getDefaultSettings($form_state);
@@ -109,9 +152,6 @@ class EditorTooltipDialog extends FormBase {
     }
 
     $wrapper_id = Html::getUniqueId($this->getFormId());
-
-    $form['#attached']['library'][] = 'editor/drupal.editor.dialog';
-
     $form['#tree'] = TRUE;
     $form['#prefix'] = '<div id="' . $wrapper_id . '">';
     $form['#suffix'] = '</div>';
@@ -126,21 +166,19 @@ class EditorTooltipDialog extends FormBase {
       '#access' => !empty($tooltip_text),
     ];
 
+    // Allow other modules to remove/add available blocks for Tooltip.
+    $this->moduleHandler->alter('tooltip_block_list', $this->blocks);
+
     // Tooltip blocks.
-    $block_options = [];
-    foreach ($this->blocks as $id => $block) {
-      if ($tooltip_id = $block->getPlugin()->getConfiguration()['tooltip_id'] ?? NULL) {
-        $block_options[$tooltip_id] = $block->label();
-      }
-    }
     $tooltip_block = $tooltip_data['block'] ?? NULL;
     $form['block'] = [
       '#type' => 'select',
-      '#title' => $this->t('Block'),
+      '#title' => $this->t('Tooltip block'),
+      '#description' => $this->t('Tooltip block'),
       '#empty_option' => $this->t('- Select -'),
-      '#options' => $block_options,
-      '#default_value' => str_replace('-', '_', $tooltip_block),
-      '#disabled' => empty($block_options),
+      '#options' => $this->blocks,
+      '#default_value' => $tooltip_block,
+      '#disabled' => empty($this->blocks),
     ];
 
     // Manual tooltip content.
@@ -196,6 +234,8 @@ class EditorTooltipDialog extends FormBase {
       }
     }
 
+    $form['#attached']['library'][] = 'editor/drupal.editor.dialog';
+
     return $form;
   }
 
@@ -215,10 +255,6 @@ class EditorTooltipDialog extends FormBase {
 
     $parents = $form_state->getTriggeringElement()['#parents'] ?? [];
     $values['trigger'] = end($parents);
-
-    // Reformat Block ID to match rendered array.
-    // @see \Drupal\tooltip\TooltipBlockBase::build();
-    $values['block'] = Html::getClass($values['block']);
 
     $response = new AjaxResponse();
     $response->addCommand(new EditorDialogSave($values));

@@ -9,6 +9,7 @@
   content: '';
   background-image: url(../../../js/plugins/tooltip/icons/tooltip.png);
   background-size: contain;
+  background-repeat: no-repeat;
   width: 0.55rem;
   height: 0.55rem;
   display: inline-block;
