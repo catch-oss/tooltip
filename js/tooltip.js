@@ -126,7 +126,6 @@
         let attr = JSON.parse(element.dataset.tooltip || '{}');
         let tooltipQuerySelector = '.tooltip[data-uuid="' + attr.block + '"]';
         let tooltip = document.querySelector(tooltipQuerySelector);
-        console.log(tooltipQuerySelector, tooltip);
 
         // Retrieve tooltip's content dynamically.
         // @see tooltip.routing.yml
