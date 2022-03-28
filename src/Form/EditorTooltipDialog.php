@@ -209,7 +209,7 @@ class EditorTooltipDialog extends FormBase {
     $form['arrow'] = [
       '#type' => 'checkbox',
       '#title' => $this->t('Display arrow'),
-      '#default_value' => $tooltip_data['arrow'] ?? $default_settings['arrow'],
+      '#default_value' => (bool) ($tooltip_data['arrow'] ?? $default_settings['arrow']),
     ];
 
     // Actions
