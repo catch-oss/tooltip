@@ -3,7 +3,7 @@
 namespace Drupal\tooltip\Controller;
 
 use Drupal\Core\Controller\ControllerBase;
-use Drupal\Core\Datetime\DateFormatterInterface;
+use Drupal\Core\Render\RendererInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 
@@ -13,20 +13,17 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 class TooltipController extends ControllerBase {
 
   /**
-   * The date formatter service.
+   * The renderer.
    *
-   * @var \Drupal\Core\Datetime\DateFormatterInterface
+   * @var \Drupal\Core\Render\RendererInterface
    */
-  protected $dateFormatter;
+  protected $renderer;
 
   /**
-   * Constructs a \Drupal\aggregator\Controller\TooltipController object.
-   *
-   * @param \Drupal\Core\Datetime\DateFormatterInterface $date_formatter
-   *   The date formatter service.
+   * Constructs our object.
    */
-  public function __construct(DateFormatterInterface $date_formatter) {
-    $this->dateFormatter = $date_formatter;
+  public function __construct(RendererInterface $renderer) {
+    $this->renderer = $renderer;
   }
 
   /**
@@ -34,7 +31,7 @@ class TooltipController extends ControllerBase {
    */
   public static function create(ContainerInterface $container) {
     return new static(
-      $container->get('date.formatter')
+      $container->get('renderer')
     );
   }
 
@@ -60,7 +57,11 @@ class TooltipController extends ControllerBase {
     $content = NULL;
 
     if ($block = reset($blocks) ?? NULL) {
-      $content = 'Hellomoto';
+      $build = $this->entityTypeManager()
+        ->getViewBuilder($block->getEntityTypeId())
+        ->view($block, '');
+
+      $content = $this->renderer->render($build);
     }
 
     $response = new JsonResponse([
