@@ -53,8 +53,6 @@
        * @param {*} tooltip
        */
       function instanciateTooltip(element, tooltip) {
-        let attr = JSON.parse(element.dataset.tooltip || '{}');
-
         // Otherwise, not displayed correctly is inside [.block__content].
         // @see \Drupal\tooltip\TooltipBlockBase::preRender();
         let arrow = tooltip.querySelector('[data-popper-arrow]');
@@ -62,15 +60,16 @@
           tooltip.appendChild(arrow);
         }
 
-        // @todo Use drupalSettings.default_placement
-        // @todo Use drupalSettings.default_offset
-
         // Set attribute to match Popper's documentation.
         // @see https://popper.js.org/docs/v2/tutorial/#arrow
-        element.dataset.popperPlacement = attr.placement || 'top';
+        let attr = JSON.parse(element.dataset.tooltip || '{}');
+        element.dataset.popperPlacement = attr.placement ?? 'top';
+
+        // Popper setting.
+        let options = {};
+        options.placement = element.dataset.popperPlacement;
 
         // Default offset.
-        let options = {};
         options.modifiers = attr.modifiers || [];
         if (!options.modifiers.filter(_modifier => _modifier.name == 'offset')) {
           options.modifiers.push({ name: 'offset', options: { offset: [0, 10] } });
