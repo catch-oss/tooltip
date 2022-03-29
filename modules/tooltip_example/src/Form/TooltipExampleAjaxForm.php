@@ -2,9 +2,6 @@
 
 namespace Drupal\tooltip_example\Form;
 
-use Drupal\Core\Ajax\AjaxFormHelperTrait;
-use Drupal\Core\Ajax\AjaxResponse;
-use Drupal\Core\Ajax\AlertCommand;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 
@@ -13,7 +10,7 @@ use Drupal\Core\Form\FormStateInterface;
  */
 class TooltipExampleAjaxForm extends FormBase {
 
-  use AjaxFormHelperTrait;
+  const TRIGGER = 'subscribe';
 
   /**
    * {@inheritdoc}
@@ -26,23 +23,46 @@ class TooltipExampleAjaxForm extends FormBase {
    * Builds the form.
    */
   public function buildForm(array $form, FormStateInterface $form_state) {
+    $wrapper_id = $this->getFormId() . '--wrapper';
+    $form['#prefix'] = '<div id="' . $wrapper_id . '">';
+    $form['#suffix'] = '</div>';
+
+    $trigger = $form_state->getTriggeringElement()['#op'] ?? NULL;
+
     $form['email'] = [
       '#type' => 'email',
       '#title' => $this->t('Subscribe to our newsletter'),
       '#required' => TRUE,
       '#default_value' => \Drupal::currentUser()->getEmail(),
       '#attributes' => ['size' => 30],
+      '#access' => $trigger !== self::TRIGGER,
     ];
 
-    $form['actions'] = ['#type' => 'container'];
+    $subscribed = $form_state->get('subscribed');
+
+    $form['message'] = [
+      '#type' => 'item',
+      '#markup' => $this->t('You will love our <strike>spam</strike>... emails!'),
+      '#attributes' => ['class' => ['messages', 'messages--success']],
+      '#access' => $subscribed === true,
+    ];
+
+    $form['error'] = [
+      '#type' => 'item',
+      '#markup' => $this->t('You will love our <strike>spam</strike>... emails!'),
+      '#attributes' => ['class' => ['messages', 'messages--error']],
+      '#access' => $subscribed === false,
+    ];
+
+    $form['actions'] = ['#type' => 'actions'];
 
     $form['actions']['submit'] = [
       '#type' => 'submit',
       '#value' => $this->t('Subscribe'),
-      '#button_type' => 'primary',
-      '#op' => 'subscribe',
+      '#op' => self::TRIGGER,
       '#ajax' => [
-        'callback' => '::ajaxSubmit',
+        'callback' => '::ajaxRefresh',
+        'wrapper' => $wrapper_id,
       ],
     ];
 
@@ -55,21 +75,15 @@ class TooltipExampleAjaxForm extends FormBase {
    * {@inheritdoc}
    */
   public function submitForm(array &$form, FormStateInterface $form_state) {
-    // Subscribe the user, for instance:
-    // \Drupal::httpClient()->post($newsletter_api_url, [
-    //  'body' => Json::encode(['email' => $form_state->getValue('email')]),
-    //  ...etc.
-    // ]);
+    // Subscribe the user.
+    $form_state->set('subscribed', TRUE); // FALSE;
   }
 
   /**
    * {@inheritdoc}
    */
-  protected function successfulAjaxSubmit(array $form, FormStateInterface $form_state) {
-    $message = $this->t('You are now subscribed to our newsletter!');
-    $response = new AjaxResponse();
-    $response->addCommand(new AlertCommand($message));
-    return $response;
+  public static function ajaxRefresh(array $form, FormStateInterface $form_state) {
+    return $form;
   }
 
 }
