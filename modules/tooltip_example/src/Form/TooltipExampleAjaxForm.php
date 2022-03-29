@@ -30,6 +30,7 @@ class TooltipExampleAjaxForm extends FormBase {
       '#type' => 'email',
       '#title' => $this->t('Subscribe to our newsletter'),
       '#required' => TRUE,
+      '#default_value' => \Drupal::currentUser()->getEmail(),
       '#attributes' => ['size' => 30],
     ];
 
@@ -44,6 +45,8 @@ class TooltipExampleAjaxForm extends FormBase {
         'callback' => '::ajaxSubmit',
       ],
     ];
+
+    $form['#attached']['library'][] = 'core/drupal.ajax';
 
     return $form;
   }
@@ -64,7 +67,6 @@ class TooltipExampleAjaxForm extends FormBase {
    */
   protected function successfulAjaxSubmit(array $form, FormStateInterface $form_state) {
     $message = $this->t('You are now subscribed to our newsletter!');
-
     $response = new AjaxResponse();
     $response->addCommand(new AlertCommand($message));
     return $response;
