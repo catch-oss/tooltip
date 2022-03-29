@@ -123,7 +123,7 @@
                 'block': values.block || null,
                 'content': values.content || null,
                 'placement': values.placement || editor.config.tooltip.placement,
-                'arrow': Boolean(values.arrow || editor.config.tooltip.arrow),
+                'arrow': Boolean(values.arrow ?? editor.config.tooltip.arrow),
               }));
             }
             else if (values.trigger == 'remove') {

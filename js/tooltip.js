@@ -19,7 +19,7 @@
        */
       function createTooltipFromElement(element) {
         let attr = JSON.parse(element.dataset.tooltip || '{}');
-        let displayArrow = Boolean(attr.arrow || true);
+        let displayArrow = Boolean(attr.arrow ?? true);
         let content = attr.content || element.title;
         if (!content.length) {
           return;
@@ -37,7 +37,10 @@
 
         // Set block ID in [data-tooltip] on element in case of Ajax refresh,
         // so tooltip will be instanciated later.
-        element.dataset.tooltip = JSON.stringify({ 'block': uniqueId });
+        element.dataset.tooltip = JSON.stringify({
+          ...attr,
+          ...{ 'block': uniqueId, 'content': '' }
+        });
 
         // Prevent overlapping title.
         delete element.title;
