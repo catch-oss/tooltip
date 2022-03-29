@@ -10,7 +10,7 @@ use Drupal\tooltip_example\Form\TooltipExampleAjaxForm;
  *
  * @Block(
  *   id = "tooltip_form_example_block",
- *   admin_label = @Translation("Tooltip Form example block"),
+ *   admin_label = @Translation("Tooltip block with Newsletter form inside (example)"),
  *   category = @Translation("Tooltip")
  * )
  */
@@ -20,7 +20,7 @@ class TooltipFormExampleBlock extends TooltipBlockBase {
    * {@inheritdoc}
    */
   public function tooltip(array &$build) {
-    $build['example'] = \Drupal::formBuilder()->getForm(TooltipExampleAjaxForm::class);
+    $build['form'] = \Drupal::formBuilder()->getForm(TooltipExampleAjaxForm::class);
   }
 
 }
