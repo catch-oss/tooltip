@@ -64,7 +64,7 @@ class EditorTooltipDialog extends FormBase {
     $blocks = $entity_type_manager->getStorage('block')->loadMultiple();
     foreach ($blocks as $id => $block) {
       if ($block->getPlugin() instanceof TooltipBlockPluginInterface) {
-        $tooltip_blocks[$block->uuid()] = $block->label() . ' (' . $region . ')';
+        $tooltip_blocks[$block->uuid()] = $block->label();
       }
     }
 
@@ -77,7 +77,7 @@ class EditorTooltipDialog extends FormBase {
       $query->innerJoin('block_content', 'bc', 'bf.id = bc.id');
       $results = $query->execute()->fetchAll();
       foreach ($results as $block) {
-        $content_blocks[$block->uuid] = $block->info . ' ( Block Content )';
+        $content_blocks[$block->uuid] = $block->info;
       }
     }
 
