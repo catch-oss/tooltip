@@ -20,7 +20,12 @@ class TooltipFormExampleBlock extends TooltipBlockBase {
    * {@inheritdoc}
    */
   public function tooltip(array &$build) {
-    $build['form'] = \Drupal::formBuilder()->getForm(TooltipExampleAjaxForm::class);
+    // Forms must be fully rendered otherwise block will return '#lazy_builder'.
+    // With lazy builder, our Tooltip JS library will not work correctly because
+    // it requires elements to be placed AND rendered on page already.
+    $form = \Drupal::formBuilder()->getForm(TooltipExampleAjaxForm::class);
+    $output = \Drupal::service('renderer')->renderPlain($form);
+    $build['form'] = ['#markup' => $output];
   }
 
 }

@@ -2,30 +2,28 @@
 
 /**
  * @file
- * A module to craft beautiful Tootlip content.
+ * A module to craft beautiful Tooltips.
  */
 
-use \Drupal\Core\Block\BlockPluginInterface;
+use Drupal\Core\Block\BlockPluginInterface;
+use Drupal\Core\EventSubscriber\AjaxResponseSubscriber;
+use Drupal\tooltip\TooltipBlockPluginInterface;
 
 /**
  * Implements hook_block_view_alter().
  */
 function tooltip_block_view_alter(array &$build, BlockPluginInterface $plugin) {
-  // Set attribute to instanciate tooltip.
-  $block = $build['#block'] ?? NULL;
-  if ($block instanceof \Drupal\block\Entity\Block) {
-    if (!isset($build['#attributes']['data-uuid'])) {
-      $build['#attributes']['data-uuid'] = $block->uuid();
-    }
+  // If Ajax, [data-tooltip-id] will be set by tooltip.js
+  $is_ajax = \Drupal::request()->get(AjaxResponseSubscriber::AJAX_REQUEST_PARAMETER);
+  if ($is_ajax) {
+    return;
   }
-}
 
-/**
- * Implements hook_block_content_view_alter().
- */
-function tooltip_block_content_view_alter(array &$build, \Drupal\block_content\Entity\BlockContent$block) {
-  // Set attribute to instanciate tooltip.
-  if (!isset($build['#attributes']['data-uuid'])) {
-    $build['#attributes']['data-uuid'] = $block->uuid();
+  // Set attribute to instanciate blocks placed on front.
+  $block = $build['#block'] ?? NULL;
+  if ($block->getPlugin() instanceof TooltipBlockPluginInterface) {
+    if (!isset($build['#attributes']['data-tooltip-id'])) {
+      $build['#attributes']['data-tooltip-id'] = $block->uuid();
+    }
   }
 }

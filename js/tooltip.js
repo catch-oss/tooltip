@@ -1,7 +1,7 @@
 (function (Drupal, Popper) {
   const onceName = 'tooltip';
   const triggerSelector = '[data-tooltip]';
-  const tooltipSelector = '.tooltip[data-uuid]';
+  const tooltipSelector = '.tooltip[data-tooltip-id]';
   const tooltipHoverTimeout = 250;
 
   /**
@@ -28,7 +28,7 @@
         let uniqueId = Date.now() + '-' + Math.random().toString().slice(2, 4);
         let tooltip = document.createElement('div');
         tooltip.classList.add('tooltip');
-        tooltip.dataset.uuid = uniqueId;
+        tooltip.dataset.tooltipId = uniqueId;
         tooltip.innerHTML = content;
         if (displayArrow) {
           tooltip.innerHTML += '<div data-popper-arrow></div>';
@@ -55,7 +55,9 @@
         // Otherwise, not displayed correctly is inside [.block__content].
         // @see \Drupal\tooltip\TooltipBlockBase::preRender();
         let arrow = tooltip.querySelector('[data-popper-arrow]');
-        tooltip.appendChild(arrow);
+        if (arrow) {
+          tooltip.appendChild(arrow);
+        }
 
         // @todo Use drupalSettings.default_placement
         // @todo Use drupalSettings.default_offset
@@ -121,11 +123,11 @@
       };
 
       // Read and instanciate Tooltips.
-      once(onceName, triggerSelector, context).forEach(function (element) {
+      once(onceName, triggerSelector, context).forEach(async function (element) {
         // Get block if placed on the same page OR create tooltip content element.
         let attr = JSON.parse(element.dataset.tooltip || '{}');
-        let tooltipQuerySelector = '.tooltip[data-uuid="' + attr.block + '"]';
-        let tooltip = document.querySelector(tooltipQuerySelector);
+        let tooltipQuerySelector = '[data-tooltip-id="' + attr.block + '"]';
+        let tooltip = context.querySelector(tooltipQuerySelector);
 
         // Retrieve tooltip's content dynamically.
         // @see tooltip.routing.yml

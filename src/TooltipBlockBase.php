@@ -17,14 +17,8 @@ abstract class TooltipBlockBase extends BlockBase implements TrustedCallbackInte
    * {@inheritdoc}
    */
   public function build() {
-    // Set custom attributes.
-    // Important note: [data-uuid] cannot be set here.
-    // @see tooltip_block_view_alter();
-    $build['#attributes']['class'][] = 'tooltip';
-    $build['#attributes']['class'][] = 'visually-hidden';
-
     // Append arrow.
-    $build['#pre_render'][] = '\Drupal\tooltip\TooltipBlockBase::appendArrow';
+    $build['#pre_render'][] = [$this, 'setAttributes'];
 
     // Populate block content.
     $this->tooltip($build);
@@ -36,21 +30,11 @@ abstract class TooltipBlockBase extends BlockBase implements TrustedCallbackInte
   }
 
   /**
-   * #pre_render callback for a tooltip block.
-   *
-   * The `[data-popper-arrow]` will be misplaced inside `.block__content`.
-   * There is no way to place this element outside of the wrapper.
-   * It is consequently move at this block's div root via JavaScript.
-   *
-   * @see \Drupal\block\BlockViewBuilder::preRender();
-   * @see js/tooltip.js
+   * Set custom attributes on block container.
    */
-  public static function appendArrow(array $build) {
-    // Popper arrow.
-    // @see https://popper.js.org/docs/v2/tutorial/#arrow
-    // @see https://popper.js.org/docs/v2/modifiers/arrow/
-    $build['arrow'] = ['#markup' => '<div data-popper-arrow class="tooltip-arrow"></div>'];
-
+  public function setAttributes($build) {
+    $build['#attributes']['class'][] = 'tooltip';
+    $build['#attributes']['class'][] = 'visually-hidden';
     return $build;
   }
 
@@ -58,7 +42,7 @@ abstract class TooltipBlockBase extends BlockBase implements TrustedCallbackInte
    * {@inheritdoc}
    */
   public static function trustedCallbacks() {
-    return ['appendArrow'];
+    return ['setAttributes'];
   }
 
 }

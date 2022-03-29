@@ -2,6 +2,7 @@
 
 namespace Drupal\tooltip\Controller;
 
+use Drupal\Core\Ajax\AjaxHelperTrait;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Render\RendererInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -11,6 +12,8 @@ use Symfony\Component\HttpFoundation\JsonResponse;
  * Returns responses for tooltip module routes.
  */
 class TooltipController extends ControllerBase {
+
+  use AjaxHelperTrait;
 
   /**
    * The renderer.
@@ -60,12 +63,17 @@ class TooltipController extends ControllerBase {
       $build = $this->entityTypeManager()
         ->getViewBuilder($block->getEntityTypeId())
         ->view($block, '');
-
-      $content = $this->renderer->render($build);
     }
 
+    if (!$this->isAjax()) {
+      return ['#markup' => $this->renderer->render($build)];
+    }
+
+
+    $output = $this->renderer->renderPlain($build);
+
     $response = new JsonResponse([
-      'content' => $content,
+      'content' => $output,
     ], 201);
 
     // Required to verify Ajax call.
