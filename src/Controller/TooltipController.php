@@ -2,6 +2,7 @@
 
 namespace Drupal\tooltip\Controller;
 
+use Drupal\Component\Uuid\Uuid;
 use Drupal\Core\Ajax\AjaxHelperTrait;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Render\RendererInterface;
@@ -44,22 +45,35 @@ class TooltipController extends ControllerBase {
    * @return \Symfony\Component\HttpFoundation\JsonResponse
    *   A JSON response containing the block content in "html".
    */
-  public function getBlock(string $uuid) {
-    // Lookup for a block.
-    $blocks = $this->entityTypeManager()->getStorage('block')
-      ->loadByProperties(['uuid' => $uuid]);
+  public function getBlock($block_id = NULL) {
+    $block = NULL;
+    $block_storage = $this->entityTypeManager()->getStorage('block');
+    $block_content_storage = NULL;
+    if ($this->entityTypeManager()->hasHandler('block_content', 'storage')) {
+      $block_content_storage = $this->entityTypeManager()->getStorage('block_content');
+    }
 
-    // Lookup for a content block.
-    if (empty($blocks)) {
-      if ($this->entityTypeManager()->hasHandler('block_content', 'storage')) {
-        $blocks = $this->entityTypeManager()->getStorage('block_content')
-          ->loadByProperties(['uuid' => $uuid]);
+    // Lookup for a block by UUID.
+    if (Uuid::isValid($block_id)) {
+      $blocks = $block_storage->loadByProperties(['uuid' => $block_id]);
+      if (empty($blocks) && $block_content_storage) {
+        $blocks = $block_content_storage->loadByProperties(['uuid' => $block_id]);
+      }
+      $block = reset($blocks);
+    }
+
+    // Lookup a block by ID.
+    if (!$block) {
+      $block = $block_storage->load($block_id);
+      if (!$block && $block_content_storage) {
+        $block = $block_content_storage->load($block_id);
       }
     }
 
+    $build = [];
     $content = NULL;
 
-    if ($block = reset($blocks) ?? NULL) {
+    if ($block) {
       $build = $this->entityTypeManager()
         ->getViewBuilder($block->getEntityTypeId())
         ->view($block, '');
@@ -68,7 +82,6 @@ class TooltipController extends ControllerBase {
     if (!$this->isAjax()) {
       return ['#markup' => $this->renderer->render($build)];
     }
-
 
     $output = $this->renderer->renderPlain($build);
 

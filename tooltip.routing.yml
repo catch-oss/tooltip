@@ -1,5 +1,5 @@
 tooltip.block:
-  path: '/tooltip/block/{uuid}'
+  path: '/tooltip/block/{block_id}'
   defaults:
     _controller: '\Drupal\tooltip\Controller\TooltipController::getBlock'
     _title: 'Tooltip'
