@@ -37,10 +37,9 @@
 
         // Set block ID in [data-tooltip] on element in case of Ajax refresh,
         // so tooltip will be instanciated later.
-        element.dataset.tooltip = JSON.stringify({
-          ...attr,
-          ...{ 'block': uniqueId, 'content': '' }
-        });
+        attr.block = uniqueId;
+        delete attr.block;
+        element.dataset.tooltip = JSON.stringify(attr);
 
         // Prevent overlapping title.
         delete element.title;
@@ -136,7 +135,9 @@
         if (!tooltip && Boolean(attr.block)) {
           const ajaxObject = Drupal.ajax({ url: Drupal.url(`tooltip/block/${attr.block}`) });
           ajaxObject.success = function (response, status) {
-            element.dataset.tooltip = JSON.stringify({ 'content': response.content });
+            let attr = JSON.parse(element.dataset.tooltip || '{}');
+            attr.content = response.content;
+            element.dataset.tooltip = JSON.stringify(attr);
             tooltip = createTooltipFromElement(element);
             if (tooltip) {
               instanciateTooltip(element, tooltip);
