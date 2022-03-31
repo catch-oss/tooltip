@@ -22,6 +22,8 @@ Now, content editors can access the Tooltip button in the WYSIWYG.
 
 ## How to use
 
+### Tooltip in Twig
+
 Basically, you just need to add a `data-tooltip` attribute on a DOM element.
 
 This attribute expects a JSON-encoded object with the following:
@@ -44,15 +46,38 @@ Important: do not forget to attach the `tooltip/tooltip` library.
 
 ```twig
 {{ attach_library('tooltip/tooltip') }}
+{% set blockId = "mycustomblockID" %}
+{% set options = {"block": blockId, "placement": "top"} %}
+<div class="tooltip visually-hidden" data-tooltip-id="{{ blockId }}">
+  This is the block displayed on hover.
+  {# Uncomment next line to display Tooltip's arrow #}
+  {# <div data-popper-arrow></div> #}
+</div>
 
-{%
-  set options = {
-    "block": "mycustomblockID",
-    "placement': "bottom"
-  }
-%}
-<div data-tooltip-id="mycustomblockID">This is the block displayed on hover.</div>
-<span data-tooltip="{{ options|json_encode }}">Hover me!</span>
+<button data-tooltip="{{ options|json_encode }}">Hover me!</button>
+```
+
+### Tooltip in PHP
+
+```php
+use Drupal\Component\Serialization\Json;
+
+$block_id_or_uuid = 'tooltip_custom_block_id';
+
+$variables['tooltip'] = [
+  '#type' => 'inline_template',
+  '#template' => '<i class="icon icon-info" data-tooltip="{{ settings }}"></i>',
+  '#context' => [
+    'settings' => Json::encode([
+      'block' => $block_id_or_uuid,
+      'placement' => 'bottom',
+      'modifiers' => [
+        // Pixel-perfect the tooltip position.
+        ['name' => 'offset', 'options' => ['offset' => [null, 8]]],
+      ],
+    ]),
+  ],
+];
 ```
 
 ## Custom tooltip blocks
