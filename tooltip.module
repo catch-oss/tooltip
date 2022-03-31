@@ -7,7 +7,29 @@
 
 use Drupal\Core\Block\BlockPluginInterface;
 use Drupal\Core\EventSubscriber\AjaxResponseSubscriber;
+use Drupal\Core\Link;
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\Core\Url;
 use Drupal\tooltip\TooltipBlockPluginInterface;
+
+/**
+ * Implements hook_help().
+ */
+function tooltip_help($route_name, RouteMatchInterface $route_match) {
+  switch ($route_name) {
+    case 'help.page.tooltip':
+      $uri = 'https://www.drupal.org/docs/contributed-modules/tooltip';
+      $link = Link::FromTextAndUrl(t('the online documentation '), Url::fromUri($uri, [
+        'attributes' => ['target' => '_blank'],
+      ]))->toString();
+
+      $output = '';
+      $output .= '<h3>' . t('About') . '</h3>';
+      $output .= '<p>' . t('There is quite a lot to say about this module') . '</p>';
+      $output .= '<p>' . t('Please, read @link to learn how to use it', ['@link' => $link]) . '</p>';
+      return $output;
+  }
+}
 
 /**
  * Implements hook_block_view_alter().

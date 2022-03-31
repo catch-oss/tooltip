@@ -11,8 +11,10 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Link;
 use Drupal\Core\Render\Element;
 use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\Core\Url;
 use Drupal\editor\Ajax\EditorDialogSave;
 use Drupal\editor\Entity\Editor;
 use Drupal\tooltip\Plugin\CKEditorPlugin\Tooltip;
@@ -81,10 +83,15 @@ class EditorTooltipDialog extends FormBase {
       }
     }
 
-    $this->blocks = [
-      'Tooltip blocks' => $tooltip_blocks,
-      'Content blocks' => $content_blocks,
-    ];
+    $tooltip_blocks = $content_blocks = [];
+
+    $this->blocks = [];
+    if (!empty($tooltip_blocks)) {
+      $this->blocks['Tooltip blocks'] = $tooltip_blocks;
+    }
+    if (!empty($content_blocks)) {
+      $this->blocks['Content blocks'] = $content_blocks;
+    }
   }
 
   /**
@@ -160,7 +167,7 @@ class EditorTooltipDialog extends FormBase {
     $tooltip_text = $tooltip_data['text'] ?? NULL;
     $form['text'] = [
       '#type' => 'textfield',
-      '#title' => $this->t('Text'),
+      '#title' => $this->t('Selected text'),
       '#default_value' => $tooltip_text ?? $default_settings['text'],
       '#disabled' => TRUE,
       '#access' => !empty($tooltip_text),
@@ -173,12 +180,19 @@ class EditorTooltipDialog extends FormBase {
     $tooltip_block = $tooltip_data['block'] ?? NULL;
     $form['block'] = [
       '#type' => 'select',
-      '#title' => $this->t('Tooltip block'),
-      '#description' => $this->t('Tooltip block'),
+      '#title' => $this->t('From block'),
       '#empty_option' => $this->t('- Select -'),
       '#options' => $this->blocks,
       '#default_value' => $tooltip_block,
       '#disabled' => empty($this->blocks),
+      '#description' => !empty($this->blocks) ? ''
+        : $this->t('No blocks found.') . ' ' . $this->t('Learn how to create a block @here', [
+        '@here' => Link::fromTextAndUrl($this->t('here'), Url::fromRoute('help.page', [
+          'name' => 'tooltip',
+        ], [
+          'attributes' => ['target' => '_blank'],
+        ]))->toString(),
+      ]),
     ];
 
     // Manual tooltip content.
@@ -186,8 +200,8 @@ class EditorTooltipDialog extends FormBase {
     $form['content'] = [
       '#type' => 'textarea',
       '#rows' => 1,
-      '#title' => $this->t('Content'),
-      '#description' => $this->t('Disabled if <em>Block</em> selected.'),
+      '#title' => $this->t('From content'),
+      '#description' => $this->t('Disabled if a <em>block</em> is selected.'),
       '#default_value' => $tooltip_content,
       '#states' => [
         'visible' => [
