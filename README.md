@@ -86,6 +86,11 @@ use Drupal\tooltip\TooltipBlockBase;
  * )
  */
 class TooltipBlock extends TooltipBlockBase {
+
+  public function tooltip(&$build) {
+    $build['hello'] = ['#markup' => 'moto'];
+  }
+
 }
 ```
 
