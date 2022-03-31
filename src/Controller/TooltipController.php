@@ -73,7 +73,8 @@ class TooltipController extends ControllerBase {
     $build = [];
     $content = NULL;
 
-    if ($block) {
+    // Check block access.
+    if ($block && $block->access('view')) {
       $build = $this->entityTypeManager()
         ->getViewBuilder($block->getEntityTypeId())
         ->view($block, '');
