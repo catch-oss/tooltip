@@ -165,7 +165,7 @@
         var element = getSelectedElementByTag(editor, 'span') || evt.data.element;
 
         if (!element.isReadOnly()) {
-          if (element.is('span')) {
+          if (element.is('span') && element.hasAttribute('data-tooltip')) {
             editor.getSelection().selectElement(element);
             editor.getCommand('tooltip').exec();
           }
