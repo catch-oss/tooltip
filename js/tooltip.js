@@ -1,7 +1,7 @@
 (function (Drupal, Popper) {
   const onceName = 'tooltip';
   const triggerSelector = '[data-tooltip]';
-  const tooltipSelector = '.tooltip[data-tooltip-id]';
+  const tooltipSelector = '[data-tooltip-id]';
   const tooltipHoverTimeout = 250;
 
   /**
