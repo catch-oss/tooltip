@@ -116,11 +116,6 @@
             }
           }, tooltipHoverTimeout);
         });
-
-        // Disable click on link.
-        if (element.tagName == 'A') {
-          element.addEventListener('click', function (e) { e.preventDefault(); });
-        }
       };
 
       // Read and instanciate Tooltips.
