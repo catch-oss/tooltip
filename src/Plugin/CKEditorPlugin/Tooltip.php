@@ -40,18 +40,21 @@ class Tooltip extends CKEditorPluginBase implements CKEditorPluginCssInterface, 
   public function getConfig(Editor $editor) {
     $settings = $editor->getSettings()['plugins'][$this->getPluginId()] ?? [];
 
+    $config = [];
     foreach ($settings as $key => $value) {
       $config['tooltip'][$key] = $value;
     }
 
-    // Display button if permission.
-    $dialog_url = Url::fromRoute('tooltip.editor_dialog', [
-      'editor' => $editor->getFilterFormat()->id(),
-    ]);
-    if ($dialog_url->access()) {
-      $config['tooltip']['modal_url'] = $dialog_url
-        ->toString(TRUE)
-        ->getGeneratedUrl();
+    if (!$editor->isNew()) {
+      // Display button if permission.
+      $dialog_url = Url::fromRoute('tooltip.editor_dialog', [
+        'editor' => $editor->getFilterFormat()->id(),
+      ]);
+      if ($dialog_url->access()) {
+        $config['tooltip']['modal_url'] = $dialog_url
+          ->toString(TRUE)
+          ->getGeneratedUrl();
+      }
     }
 
     return $config;
