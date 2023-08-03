@@ -10,6 +10,7 @@ use Drupal\Core\EventSubscriber\AjaxResponseSubscriber;
 use Drupal\Core\Link;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Url;
+use Drupal\block\BlockInterface;
 use Drupal\tooltip\TooltipBlockPluginInterface;
 
 /**
@@ -43,7 +44,10 @@ function tooltip_block_view_alter(array &$build, BlockPluginInterface $plugin) {
 
   // Set attribute to instanciate blocks placed on front.
   $block = $build['#block'] ?? NULL;
-  if ($block->getPlugin() instanceof TooltipBlockPluginInterface) {
+  if (
+    $block instanceof BlockInterface &&
+    $plugin instanceof TooltipBlockPluginInterface
+  ) {
     if (!isset($build['#attributes']['data-tooltip-id'])) {
       $build['#attributes']['data-tooltip-id'] = $block->uuid();
     }
