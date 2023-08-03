@@ -44,12 +44,13 @@ function tooltip_block_view_alter(array &$build, BlockPluginInterface $plugin) {
 
   // Set attribute to instanciate blocks placed on front.
   $block = $build['#block'] ?? NULL;
-  if (
-    $block instanceof BlockInterface &&
-    $plugin instanceof TooltipBlockPluginInterface
-  ) {
+  if ($block instanceof BlockInterface && $plugin instanceof TooltipBlockPluginInterface) {
     if (!isset($build['#attributes']['data-tooltip-id'])) {
-      $build['#attributes']['data-tooltip-id'] = $block->uuid();
+      // Extra safety check for edge cases where $block is not what we expect. 
+      // @see https://www.drupal.org/project/tooltip/issues/3341714#comment-15062326
+      if (method_exists($block, 'uuid')) {
+        $build['#attributes']['data-tooltip-id'] = $block->uuid();
+      }
     }
   }
 }
