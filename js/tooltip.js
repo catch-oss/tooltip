@@ -1,4 +1,4 @@
-(function (Drupal, Popper) {
+(function (Drupal, Popper, once) {
   const onceName = 'tooltip';
   const triggerSelector = '[data-tooltip]';
   const tooltipSelector = '[data-tooltip-id]';
@@ -180,4 +180,4 @@
     },
   }
 
-})(Drupal, Popper);
+})(Drupal, Popper, once);
