@@ -150,6 +150,14 @@
         }
 
         if (tooltip) {
+          // Accessibility things.
+          if (tooltip.dataset.tooltipId) {
+            element.setAttribute('tabindex', '0');
+            element.setAttribute('aria-describedby', tooltip.dataset.tooltipId);
+            tooltip.setAttribute('id', tooltip.dataset.tooltipId);
+            tooltip.setAttribute('role', 'tooltip');
+          }
+
           instanciateTooltip(element, tooltip);
         } else {
           // Remove attributes for a cleaner frontend.
