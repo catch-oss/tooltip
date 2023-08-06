@@ -83,8 +83,6 @@ class EditorTooltipDialog extends FormBase {
       }
     }
 
-    $tooltip_blocks = $content_blocks = [];
-
     $this->blocks = [];
     if (!empty($tooltip_blocks)) {
       $this->blocks['Tooltip blocks'] = $tooltip_blocks;
