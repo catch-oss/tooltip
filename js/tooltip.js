@@ -18,13 +18,22 @@
        * @returns DOMElement|null
        */
       function createTooltipFromElement(element) {
-        let attr = JSON.parse(element.dataset.tooltip || '{}');
-        let displayArrow = Boolean(attr.arrow ?? true);
-        let content = attr.content || element.title;
+        let attr = {};
+        let content = '';
+        
+        // Get values and catch errors.
+        try {
+          attr = JSON.parse(element.dataset.tooltip || '{}');
+          content = attr.content || element.title;
+        } catch(e) {
+          return;
+        }
+
         if (!content.length) {
           return;
         }
 
+        let displayArrow = Boolean(attr.arrow ?? true);
         let uniqueId = Date.now() + '-' + Math.random().toString().slice(2, 4);
         let tooltip = document.createElement('div');
         tooltip.classList.add('tooltip');
