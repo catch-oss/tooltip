@@ -9,4 +9,9 @@ tooltip:
     - core/drupal
     - core/drupalSettings
     - core/once
-    - core/popperjs
+    - tooltip/popperjs
+
+popperjs:
+  version: 2.11.8
+  js:
+    https://unpkg.com/@popperjs/core@2.11.8/dist/umd/popper.min.js: { type: external, minified: true }
