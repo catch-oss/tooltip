@@ -44,7 +44,7 @@ class TooltipBlock extends TooltipBlockBase {
   public function tooltip(array &$build) {
     $message = $this->configuration['message'];
 
-    $build['example'] = [
+    $build['tooltip'] = [
       '#markup' => Markup::create($message),
       '#access' => !empty($message),
     ];

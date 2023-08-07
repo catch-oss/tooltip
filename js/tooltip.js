@@ -89,6 +89,11 @@
         // Hide tooltip by default.
         tooltip.classList.add('visually-hidden');
 
+        // Show tooltip content if it was hidden.
+        tooltip.querySelectorAll('.tooltip.visually-hidden').forEach(function (tooltipContent) {
+          tooltipContent.classList.remove('visually-hidden');
+        });
+
         // Determine if mouse is over tooltip to keep it displayed.
         tooltip.addEventListener('mouseenter', function () {
           this.dataset.reading = true;
@@ -177,7 +182,7 @@
       // Hide tooltip by default, if necessary.
       once(onceName, tooltipSelector, context).forEach(function (element) {
         if (!element.classList.contains('visually-hidden')) {
-          element.classList.add('visually-hidden');
+          // element.classList.add('visually-hidden');
         }
       });
     },

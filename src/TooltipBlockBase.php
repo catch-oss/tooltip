@@ -33,8 +33,15 @@ abstract class TooltipBlockBase extends BlockBase implements TrustedCallbackInte
    * Set custom attributes on block container.
    */
   public function setAttributes($build) {
-    $build['#attributes']['class'][] = 'tooltip';
-    $build['#attributes']['class'][] = 'visually-hidden';
+    // Add wrapper classes around tooltip content.
+    // @see Drupal.behavior.tooltip.instanciateTooltip()
+    $build['tooltip']['#theme_wrappers'][] = 'container';
+    $build['tooltip']['#attributes']['class'][] = 'tooltip';
+    $build['tooltip']['#attributes']['class'][] = 'visually-hidden';
+
+    // Cannot set `data-tooltip-id` here because no block UUID available.
+    // @see tooltip_block_view_alter()
+    // $build['tooltip']['#attributes']['data-toolip-id'] = $block->uuid();
     return $build;
   }
 
