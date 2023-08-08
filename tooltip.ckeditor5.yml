@@ -1,0 +1,14 @@
+tooltip_tooltip:
+  ckeditor5:
+    plugins:
+      - Tooltip.Tooltip
+  drupal:
+    label: Tooltips
+    library: tooltip/tooltip
+    admin_library: tooltip/admin
+    toolbar_items:
+      tooltip:
+        label: Tooltips
+    elements:
+      - <div class="layout__col">
+      - <section class="layout--two-col">

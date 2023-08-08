@@ -1,7 +1,0 @@
-name: Tooltip - Example
-type: module
-description: Provides example for the Tooltip module
-core: 8.x
-core_version_requirement: ^8 || ^9 || ^10
-dependencies:
-  - tooltip:tooltip
