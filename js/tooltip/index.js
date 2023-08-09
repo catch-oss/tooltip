@@ -14,6 +14,8 @@ class Tooltip extends Plugin {
 
     const editor = this.editor;
 
+    this.tooltipCommandName = 'insertTooltip';
+
     this._defineSchema(editor);
     this._defineConverters(editor);
     this._defineCommands(editor);
@@ -89,7 +91,7 @@ class Tooltip extends Plugin {
    */
   _defineCommands(editor) {
     editor.commands.add(
-      'insertTooltip',
+      this.tooltipCommandName,
       new InsertTooltipCommand(editor),
     );
   }
@@ -99,10 +101,9 @@ class Tooltip extends Plugin {
    */
   _defineButtons(editor) {
     editor.ui.componentFactory.add('tooltip', (locale) => {
-      const command = editor.commands.get('insertTooltip');
+      const command = editor.commands.get(this.tooltipCommandName);
       const buttonView = new ButtonView(locale);
 
-      // Create the toolbar button.
       buttonView.set({
         label: editor.t('Tooltip'),
         icon,
@@ -114,7 +115,7 @@ class Tooltip extends Plugin {
 
       // Execute the command when the button is clicked (executed).
       this.listenTo(buttonView, 'execute', () =>
-        editor.execute('insertTooltip'),
+        editor.execute(this.tooltipCommandName),
       );
 
       return buttonView;
