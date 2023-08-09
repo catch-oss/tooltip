@@ -15,4 +15,5 @@ tooltip_tooltip:
       tooltip:
         label: Tooltip
     elements:
+      - <span>
       - <span data-tooltip>
