@@ -1,33 +1,18 @@
 {
   "name": "ckeditor5-tooltip",
   "version": "1.0.0",
-  "description": "Provides two columns layout plugin for CKEditor 5",
-  "main": "index.js",
+  "description": "Provides Tooltip plugin for CKEditor 5",
+  "private": true,
   "scripts": {
-    "dll:build": "webpack --config webpack.config.js",
-    "watch": "webpack --mode development --watch",
-    "build": "webpack"
+    "build": "webpack --config webpack.config.js",
+    "watch": "webpack --config webpack.config.js --mode development --watch"
   },
-  "repository": {
-    "type": "git",
-    "url": "git@github.com:wwalc/ckeditor5-tooltip.git"
-  },
-  "contributors": [
-    "Lauri Eskola (lauriii)",
-    "Peter Weber (zrpnr)",
-    "Dawid Urbański",
-    "Wiktor Walc (wwalc)"
-  ],
   "license": "GPL-2.0-or-later",
-  "bugs": {
-    "url": "https://github.com/wwalc/ckeditor5-tooltip/issues"
-  },
-  "homepage": "https://github.com/wwalc/ckeditor5-tooltip#readme",
   "devDependencies": {
-    "ckeditor5": "^33.0.0",
+    "ckeditor5": "~34.1.0",
     "raw-loader": "^4.0.2",
-    "terser-webpack-plugin": "^3.0.2",
-    "webpack": "^5.72.0",
+    "terser-webpack-plugin": "^5.2.0",
+    "webpack": "^5.51.1",
     "webpack-cli": "^4.4.0"
   }
 }

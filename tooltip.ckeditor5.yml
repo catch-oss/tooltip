@@ -1,14 +1,18 @@
 tooltip_tooltip:
   ckeditor5:
-    plugins:
-      - Tooltip.Tooltip
+    plugins: [tooltip.Tooltip]
+    config:
+      htmlSupport:
+        allow:
+          -
+            name: span
+            attributes: data-tooltip
   drupal:
-    label: Tooltips
+    label: Tooltip
     library: tooltip/tooltip
     admin_library: tooltip/admin
     toolbar_items:
       tooltip:
-        label: Tooltips
+        label: Tooltip
     elements:
-      - <div class="layout__col">
-      - <section class="layout--two-col">
+      - <span data-tooltip>

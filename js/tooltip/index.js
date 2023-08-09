@@ -1,0 +1,119 @@
+import { Plugin } from 'ckeditor5/src/core';
+import { ButtonView } from 'ckeditor5/src/ui';
+import { Widget, toWidgetEditable } from 'ckeditor5/src/widget';
+import icon from '../../icons/tooltip.svg';
+import InsertTooltipCommand from './insertTooltipCommand';
+
+class Tooltip extends Plugin {
+  static get requires() {
+    return [Widget];
+  }
+
+  init() {
+    console.log('Tooltip was initialized.');
+
+    this._defineSchema();
+    this._defineConverters();
+
+    // Register the command in charge of injecting the span.
+    this.editor.commands.add(
+      'insertTooltip',
+      new InsertTooltipCommand(this.editor),
+    );
+
+    const editor = this.editor;
+
+    // Register the toolbar button.
+    editor.ui.componentFactory.add('tooltip', (locale) => {
+      const command = editor.commands.get('insertTooltip');
+      const buttonView = new ButtonView(locale);
+
+      // Create the toolbar button.
+      buttonView.set({
+        label: editor.t('Simple Box'),
+        icon,
+        tooltip: true,
+      });
+
+      // Bind the state of the button to the command.
+      buttonView.bind('isOn', 'isEnabled').to(command, 'value', 'isEnabled');
+
+      // Execute the command when the button is clicked (executed).
+      this.listenTo(buttonView, 'execute', () =>
+        editor.execute('insertTooltip'),
+      );
+
+      return buttonView;
+    });
+  }
+
+  /*
+   * Register CKE5 model (i.e. <tooltip></tooltip>).
+   */
+  _defineSchema() {
+    const schema = this.editor.model.schema;
+
+    // Behaves like a text object (e.g. a span).
+    schema.register('tooltip', {
+      inheritAllFrom: '$inlineObject',
+    });
+
+    // Disallow nested tooltips.
+    schema.addChildCheck((context, childDefinition) => {
+      if (context.endsWith('tooltip') && childDefinition.name == 'tooltip') {
+        return false;
+      }
+    });
+  }
+
+  /**
+   * Convert CKE5 models into markup and vice-versa.
+   */
+  _defineConverters() {
+    const { conversion } = this.editor;
+
+    // Upcast Converter.
+    // Determine how existing HTML is interpreted by the editor.
+    // Triggered when an editor instance loads.
+    conversion.for('upcast').elementToElement({
+      model: 'tooltip',
+      view: {
+        name: 'span',
+        attributes: ['data-tooltip']
+      },
+    });
+
+    // Data Downcast Converters.
+    // Converts stored model data into HTML.
+    // Triggered when content is saved.
+    conversion.for('dataDowncast').elementToElement({
+      model: 'tooltip',
+      view: {
+        name: 'span',
+        attributes: ['data-tooltip']
+      },
+    });
+
+    // Editing Downcast Converters.
+    // Render the content to the user for editing.
+    // Determines what gets seen in the editor.
+    // Triggered after the Data Upcast Converters and after any changes to any
+    // of the models' properties.
+    conversion.for('editingDowncast').elementToElement({
+      model: 'tooltip',
+      view: (modelElement, { writer: viewWriter }) => {
+        const section = viewWriter.createContainerElement('span', {
+          attributes: ['data-tooltip']
+        });
+
+        return toWidgetEditable(section, viewWriter, { label: 'tooltip' });
+      },
+    });
+  }
+}
+
+// This export syntax is very important.
+// https://drupal.slack.com/archives/C01GWN3QYJD/p1691529373501339?thread_ts=1691528935.303579&cid=C01GWN3QYJD
+export default {
+  Tooltip,
+};
