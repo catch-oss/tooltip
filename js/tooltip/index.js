@@ -12,46 +12,19 @@ class Tooltip extends Plugin {
   init() {
     console.log('Tooltip was initialized.');
 
-    this._defineSchema();
-    this._defineConverters();
-
-    // Register the command in charge of injecting the span.
-    this.editor.commands.add(
-      'insertTooltip',
-      new InsertTooltipCommand(this.editor),
-    );
-
     const editor = this.editor;
 
-    // Register the toolbar button.
-    editor.ui.componentFactory.add('tooltip', (locale) => {
-      const command = editor.commands.get('insertTooltip');
-      const buttonView = new ButtonView(locale);
-
-      // Create the toolbar button.
-      buttonView.set({
-        label: editor.t('Simple Box'),
-        icon,
-        tooltip: true,
-      });
-
-      // Bind the state of the button to the command.
-      buttonView.bind('isOn', 'isEnabled').to(command, 'value', 'isEnabled');
-
-      // Execute the command when the button is clicked (executed).
-      this.listenTo(buttonView, 'execute', () =>
-        editor.execute('insertTooltip'),
-      );
-
-      return buttonView;
-    });
+    this._defineSchema(editor);
+    this._defineConverters(editor);
+    this._defineCommands(editor);
+    this._defineButtons(editor);
   }
 
   /*
    * Register CKE5 model (i.e. <tooltip></tooltip>).
    */
-  _defineSchema() {
-    const schema = this.editor.model.schema;
+  _defineSchema(editor) {
+    const schema = editor.model.schema;
 
     // Behaves like a text object (e.g. a span).
     schema.register('tooltip', {
@@ -69,7 +42,7 @@ class Tooltip extends Plugin {
   /**
    * Convert CKE5 models into markup and vice-versa.
    */
-  _defineConverters() {
+  _defineConverters(editor) {
     const { conversion } = this.editor;
 
     // Upcast Converter.
@@ -110,6 +83,45 @@ class Tooltip extends Plugin {
       },
     });
   }
+
+  /**
+   * Register command in charge of injecting the span.
+   */
+  _defineCommands(editor) {
+    editor.commands.add(
+      'insertTooltip',
+      new InsertTooltipCommand(editor),
+    );
+  }
+
+  /**
+   * Register the toolbar button.
+   */
+  _defineButtons(editor) {
+    editor.ui.componentFactory.add('tooltip', (locale) => {
+      const command = editor.commands.get('insertTooltip');
+      const buttonView = new ButtonView(locale);
+
+      // Create the toolbar button.
+      buttonView.set({
+        label: editor.t('Tooltip'),
+        icon,
+        tooltip: true,
+      });
+
+      // Bind the state of the button to the command.
+      buttonView.bind('isOn', 'isEnabled').to(command, 'value', 'isEnabled');
+
+      // Execute the command when the button is clicked (executed).
+      this.listenTo(buttonView, 'execute', () =>
+        editor.execute('insertTooltip'),
+      );
+
+      return buttonView;
+    });
+  }
+
+
 }
 
 // This export syntax is very important.
