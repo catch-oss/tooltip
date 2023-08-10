@@ -1,6 +1,6 @@
 import { Plugin } from 'ckeditor5/src/core';
 import { ButtonView } from 'ckeditor5/src/ui';
-import { Widget, toWidgetEditable } from 'ckeditor5/src/widget';
+import { Widget } from 'ckeditor5/src/widget';
 import icon from '../../icons/tooltip.svg';
 import InsertTooltipCommand from './insertTooltipCommand';
 
@@ -27,18 +27,7 @@ class Tooltip extends Plugin {
    */
   _defineSchema(editor) {
     const schema = editor.model.schema;
-
-    // Behaves like a text object (e.g. a span).
-    schema.register('tooltip', {
-      inheritAllFrom: '$inlineObject',
-    });
-
-    // Disallow nested tooltips.
-    schema.addChildCheck((context, childDefinition) => {
-      if (context.endsWith('tooltip') && childDefinition.name == 'tooltip') {
-        return false;
-      }
-    });
+    // @todo What schema?
   }
 
   /**
@@ -46,44 +35,7 @@ class Tooltip extends Plugin {
    */
   _defineConverters(editor) {
     const { conversion } = this.editor;
-
-    // Upcast Converter.
-    // Determine how existing HTML is interpreted by the editor.
-    // Triggered when an editor instance loads.
-    conversion.for('upcast').elementToElement({
-      model: 'tooltip',
-      view: {
-        name: 'span',
-        attributes: ['data-tooltip']
-      },
-    });
-
-    // Data Downcast Converters.
-    // Converts stored model data into HTML.
-    // Triggered when content is saved.
-    conversion.for('dataDowncast').elementToElement({
-      model: 'tooltip',
-      view: {
-        name: 'span',
-        attributes: ['data-tooltip']
-      },
-    });
-
-    // Editing Downcast Converters.
-    // Render the content to the user for editing.
-    // Determines what gets seen in the editor.
-    // Triggered after the Data Upcast Converters and after any changes to any
-    // of the models' properties.
-    conversion.for('editingDowncast').elementToElement({
-      model: 'tooltip',
-      view: (modelElement, { writer: viewWriter }) => {
-        const section = viewWriter.createContainerElement('span', {
-          attributes: ['data-tooltip']
-        });
-
-        return toWidgetEditable(section, viewWriter, { label: 'tooltip' });
-      },
-    });
+    // @todo What converters?
   }
 
   /**
@@ -105,7 +57,7 @@ class Tooltip extends Plugin {
       const buttonView = new ButtonView(locale);
 
       buttonView.set({
-        label: editor.t('Tooltip'),
+        label: Drupal.t('Tooltip'),
         icon,
         tooltip: true,
       });
@@ -121,8 +73,6 @@ class Tooltip extends Plugin {
       return buttonView;
     });
   }
-
-
 }
 
 // This export syntax is very important.

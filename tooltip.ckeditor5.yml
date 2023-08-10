@@ -1,12 +1,6 @@
 tooltip_tooltip:
   ckeditor5:
     plugins: [tooltip.Tooltip]
-    config:
-      htmlSupport:
-        allow:
-          -
-            name: span
-            attributes: data-tooltip
   drupal:
     label: Tooltip
     library: tooltip/tooltip
@@ -15,5 +9,4 @@ tooltip_tooltip:
       tooltip:
         label: Tooltip
     elements:
-      - <span>
-      - <span data-tooltip>
+      - <$any-html5-element data-tooltip>
