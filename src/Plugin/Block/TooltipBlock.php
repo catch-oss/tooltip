@@ -2,10 +2,10 @@
 
 namespace Drupal\tooltip\Plugin\Block;
 
+use Drupal\Component\Utility\Xss;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Render\Markup;
 use Drupal\tooltip\TooltipBlockBase;
-
 /**
  * Example of a custom Tooltip block.
  *
@@ -45,7 +45,7 @@ class TooltipBlock extends TooltipBlockBase {
     $message = $this->configuration['message'];
 
     $build['tooltip'] = [
-      '#markup' => Markup::create($message),
+      '#markup' => Markup::create(Xss::filter($message)),
       '#access' => !empty($message),
     ];
   }
