@@ -1,7 +1,4 @@
 name: Tooltip
 type: module
 description: Provides advanced HTML tooltip with PopperJS library.
-core_version_requirement: ^8 || ^9 || ^10 || ^11
-dependencies:
-  - drupal:editor
-  - drupal:ckeditor
+core_version_requirement: ^10 || ^11

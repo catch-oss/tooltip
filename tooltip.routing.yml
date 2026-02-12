@@ -5,15 +5,3 @@ tooltip.block:
     _title: 'Tooltip'
   requirements:
     _access: 'TRUE'
-
-tooltip.editor_dialog:
-  path: '/editor/dialog/tooltip/{editor}'
-  defaults:
-    _form: '\Drupal\tooltip\Form\EditorTooltipDialog'
-    _title: 'Tooltip'
-  options:
-    parameters:
-      editor:
-        type: entity:editor
-  requirements:
-    _entity_access: 'editor.use'
